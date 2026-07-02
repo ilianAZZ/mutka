@@ -49,6 +49,8 @@ Full documentation lives on the website: **[mutka.app/docs](https://mutka.app/do
 | [Security Model](https://mutka.app/docs/modules/security)               | Six-layer threat model, residual risks               |
 | [API Reference](https://mutka.app/docs/api)                             | Auto-generated TypeDoc reference                     |
 
+Found a vulnerability? See [SECURITY.md](SECURITY.md) for how to report it privately.
+
 ---
 
 ## Features
