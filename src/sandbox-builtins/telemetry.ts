@@ -1,4 +1,5 @@
 import { defineModule } from "../core/sandbox/defineModule";
+import type { UINode } from "../core/sandbox/protocol";
 
 // Telemetry — two jobs, both pure observation of whitelisted events:
 //
@@ -12,7 +13,8 @@ import { defineModule } from "../core/sandbox/defineModule";
 //     icons = T3-T2. Correlated by path; icons:settled is global so it's attributed
 //     to the most recent render (fine — folders open one at a time).
 //
-//  2. USAGE REPORTING (PostHog) — OPT-IN. On first launch a dialog asks for
+//  2. USAGE REPORTING (PostHog) — OPT-IN. On first launch a declarative modal
+//     (host.ui.*, the same surface as the Settings → Telemetry section) asks for
 //     consent; nothing is sent (and no id is even generated) unless the user
 //     accepts. Once accepted, these anonymous events are sent, keyed by a random
 //     per-install UUID (never tied to your identity):
@@ -23,8 +25,10 @@ import { defineModule } from "../core/sandbox/defineModule";
 //     (network:public) → Rust → the gateway; the app CSP forbids any other network
 //     access. The local perf log (job 1) is console-only and needs no consent.
 //
-// Change your mind anytime: disable this module in the Modules overlay (stops it
-// entirely), or reset the `consent` config key. The consent choice is remembered.
+// Change your mind anytime: flip the toggle in Settings → Telemetry (turns
+// reporting on/off without disabling the module), disable this module in the
+// Modules overlay (stops it entirely), or reset the `consent` config key. The
+// consent choice is remembered.
 
 // ─── PostHog config ──────────────────────────────────────────────────────────
 // Project API key is a PUBLISHABLE client key (safe to embed). Replace with the
@@ -41,12 +45,90 @@ interface PhEvent {
   timestamp: string;
 }
 
+// Surface id for the Settings → Telemetry section (declared below, filled via
+// host.ui.render). Plus the module-local UI-event ids its widgets fire.
+const SETTINGS_SURFACE = "core.telemetry.settings";
+const TOGGLE_ACTION = "telemetry.toggle";
+const CONSENT_ACTION = "telemetry.consent";
+
+// The shared "what we send" explainer, as declarative text lines — a proper
+// multi-line layout, not one run-on paragraph, and with NO image node (so nothing
+// auto-loads a remote resource without a user action). Reused by both the
+// first-launch consent modal and the Settings → Telemetry section.
+function explainerLines(): UINode[] {
+  return [
+    { type: "text", muted: true, text: "Anonymous, aggregate stats keyed to a random per-install id — never tied to your identity." },
+    { type: "text", muted: true, weight: "medium", text: "What is sent:" },
+    { type: "text", muted: true, text: "• App launches and version" },
+    { type: "text", muted: true, text: "• How long folders take to open and how many items they hold (a count only)" },
+    { type: "text", muted: true, text: "• Which modules you enable and which commands you run" },
+    { type: "text", muted: true, text: "Never sent: file names, paths, or contents." },
+  ];
+}
+
+// The first-launch consent modal — a decision prompt on the same declarative
+// surface as the settings section. Pure (no host): its buttons fire CONSENT_ACTION
+// with the boolean choice.
+function consentModalNode(): UINode {
+  return {
+    type: "vstack",
+    gap: 10,
+    children: [
+      { type: "text", weight: "bold", size: "lg", text: "Help improve Mutka?" },
+      ...explainerLines(),
+      { type: "text", muted: true, text: "Nothing is sent if you decline. Change this anytime in Settings → Telemetry." },
+      { type: "divider" },
+      {
+        type: "hstack",
+        gap: 8,
+        align: "end",
+        children: [
+          { type: "button", label: "Not now", action: CONSENT_ACTION, value: false },
+          { type: "button", label: "Enable", variant: "primary", action: CONSENT_ACTION, value: true },
+        ],
+      },
+    ],
+  };
+}
+
+// The Settings → Telemetry section: status row + explainer + on/off toggle form.
+// Pure — the stored choice `on` is passed in, so the caller owns the host read.
+function settingsNode(on: boolean): UINode {
+  return {
+    type: "vstack",
+    gap: 10,
+    children: [
+      { type: "text", weight: "bold", size: "md", text: "Anonymous usage reporting" },
+      { type: "row", label: "Status", value: on ? "On" : "Off" },
+      { type: "divider" },
+      ...explainerLines(),
+      { type: "divider" },
+      {
+        type: "form",
+        action: TOGGLE_ACTION,
+        submitLabel: "Save",
+        schema: {
+          type: "object",
+          properties: {
+            enabled: { type: "boolean", title: "Enable anonymous usage reporting", default: on },
+          },
+        },
+      },
+    ],
+  };
+}
+
 export default defineModule({
   id: "core.telemetry",
   name: "Telemetry",
-  version: "2.0.0",
+  version: "2.1.0",
   description: "Logs folder-open timing locally; reports anonymous usage to PostHog after opt-in.",
-  permissions: ["network:public", "storage", "dialog"],
+  permissions: ["network:public", "storage", "ui"],
+  // A declarative section in the Settings panel — filled from setup with a
+  // multi-line explanation + a toggle (see renderSettings). The first-launch
+  // consent prompt uses the same declarative surface (host.ui.modal), not a plain
+  // dialog, so it can show the full explainer. Requires `ui`.
+  settingsSections: [{ id: SETTINGS_SURFACE, title: "Telemetry" }],
   setup(host) {
     // ── Reporter ───────────────────────────────────────────────────────────
     let distinctId: string | null = null;
@@ -73,24 +155,39 @@ export default defineModule({
       return (await host.config.get("consent")) === "granted";
     }
 
-    // Ask once, on first launch, and remember the answer. Uses host.dialog (a
-    // native Mutka confirm) — accepting turns reporting on, declining keeps it off
-    // forever. Returns whether reporting may proceed this session.
-    async function ensureConsent(): Promise<boolean> {
-      const stored = await host.config.get("consent");
-      if (stored === "granted") return true;
-      if (stored === "denied") return false;
-      const ok = await host.dialog.confirm({
-        message: "Help improve Mutka with anonymous usage stats?",
-        detail:
-          "100% anonymous, keyed to a random id — never your identity. Mutka would send: " +
-          "app launches & version, how long folders take to open and how many items they hold " +
-          "(a count only — never file names, paths, or contents), which modules you enable, and " +
-          "which commands you run. Nothing is sent if you decline. You can change this anytime in Modules.",
-      });
-      await host.config.set("consent", ok ? "granted" : "denied");
-      return ok;
+    // Repaint Settings → Telemetry from the stored choice. Re-called on every
+    // change so the status row + toggle default stay in sync (view = settingsNode).
+    async function renderSettings(): Promise<void> {
+      await host.ui.render(SETTINGS_SURFACE, settingsNode(await reportingOn()));
     }
+
+    // Persist an on/off choice, then either fire the launch events now (on, if not
+    // already sent) or drop anything queued-but-unsent (off), and repaint the
+    // section. Shared by the first-launch modal and the Settings toggle.
+    async function applyConsent(enabled: boolean): Promise<void> {
+      await host.config.set("consent", enabled ? "granted" : "denied");
+      if (enabled) {
+        await reportLaunch();
+      } else {
+        queue.length = 0; // nothing pending should still go out
+      }
+      await renderSettings();
+    }
+
+    // Settings toggle: a form submit carrying { enabled }.
+    host.onUIEvent(TOGGLE_ACTION, (value) => {
+      const enabled = Boolean((value as { enabled?: boolean }).enabled);
+      void applyConsent(enabled);
+    });
+
+    // First-launch modal buttons: value is the boolean choice. Close the modal,
+    // then apply. (Dismissing via the backdrop leaves consent unset → asked again.)
+    host.onUIEvent(CONSENT_ACTION, (value) => {
+      void (async () => {
+        await host.ui.modal(null);
+        await applyConsent(value === true);
+      })();
+    });
 
     function scheduleFlush(): void {
       if (flushTimer) return;
@@ -134,27 +231,40 @@ export default defineModule({
     // runtime enable/install/disable/uninstall, not the startup registration wave.
     let launched = false;
 
+    // Send the once-per-launch events (install/update + app_opened). Guarded by
+    // `launched` so it runs at most once — whether triggered by app:ready or by
+    // the user enabling telemetry later from the Settings toggle.
+    async function reportLaunch(): Promise<void> {
+      if (launched) return;
+      launched = true;
+      try {
+        appVersion = await host.sys.appVersion();
+      } catch {
+        /* keep "unknown" */
+      }
+      const seen = await host.config.get("lastVersion");
+      if (seen === null) {
+        await capture("app_installed");
+      } else if (seen !== appVersion) {
+        await capture("app_updated", { from_version: seen, to_version: appVersion });
+      }
+      await host.config.set("lastVersion", appVersion);
+      // Enrich the PostHog person profile with the current version + UA.
+      await capture("app_opened", { $set: { app_version: appVersion, user_agent: navigator.userAgent } });
+      await flush(); // send the launch events promptly, don't wait for the debounce
+    }
+
     host.events.on("app:ready", () => {
       void (async () => {
-        // Ask for consent before anything leaves the machine. Declined → the local
-        // perf log still runs, but no event is ever queued or sent.
-        if (!(await ensureConsent())) return;
-        try {
-          appVersion = await host.sys.appVersion();
-        } catch {
-          /* keep "unknown" */
-        }
-        const seen = await host.config.get("lastVersion");
-        if (seen === null) {
-          await capture("app_installed");
-        } else if (seen !== appVersion) {
-          await capture("app_updated", { from_version: seen, to_version: appVersion });
-        }
-        await host.config.set("lastVersion", appVersion);
-        // Enrich the PostHog person profile with the current version + UA.
-        await capture("app_opened", { $set: { app_version: appVersion, user_agent: navigator.userAgent } });
-        await flush(); // send the launch events promptly, don't wait for the debounce
-        launched = true;
+        // Paint Settings → Telemetry regardless of the choice (the toggle lives
+        // there even when reporting is off).
+        await renderSettings();
+        // Nothing leaves the machine without consent. Decided already → honour it;
+        // never asked → prompt via the declarative modal (the buttons apply it).
+        const stored = await host.config.get("consent");
+        if (stored === "granted") await reportLaunch();
+        else if (stored === null || stored === "") await host.ui.modal(consentModalNode());
+        // "denied" → stay off; the local perf log (job 1) still runs.
       })();
     });
 
