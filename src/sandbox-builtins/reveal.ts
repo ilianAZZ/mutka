@@ -1,17 +1,13 @@
 import { defineModule } from "../core/sandbox/defineModule";
 
-// EXAMPLE BUILT-IN MODULE — trusted, runs in-process via LocalHost.
-// Note it is written in the EXACT same format as a community module and goes
-// through the EXACT same permission gateway. The only difference from a
-// community module is the runtime that loads it (LocalHost, not SandboxHost).
 export default defineModule({
   id: "core.reveal",
   name: "Reveal",
-  version: "1.0.0",
+  version: "1.0.1",
   description: "Open the selected item with the system default app.",
   permissions: [
-    // "launch"
-  ], // openItem requires "launch" — remove this and the call is denied
+    "launch"
+  ],
   commands: [
     {
       id: "core.reveal.open-with-system",
