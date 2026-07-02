@@ -23,9 +23,9 @@ export function appSnapshot(): HostSnapshot {
 
 export interface ProxyRuntime {
   /** Run a command in the backing runtime (worker or in-process). */
-  run: (commandId: string, snapshot: HostSnapshot) => void;
+  run: (commandId: string, snapshot: HostSnapshot) => Promise<void>;
   /** Run an open handler in the backing runtime. */
-  runOpen: (handlerId: string, item: FileItem) => void;
+  runOpen: (handlerId: string, item: FileItem) => Promise<void>;
   /** Produce a column's cell value for an item in the backing runtime. */
   runColumn: (columnId: string, item: FileItem) => Promise<ColumnCell | null>;
   /** Produce cell values for a batch of items in one dispatch. */

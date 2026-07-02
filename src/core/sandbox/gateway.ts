@@ -34,8 +34,8 @@ export async function dispatchCapability(
   const required = Array.isArray(def.permission) ? def.permission : [def.permission];
   if (!required.some((p) => manifest.permissions.includes(p))) {
     throw new Error(
-      `Permission denied: "${cap}.${method}" requires ${required.map((p) => `"${p}"`).join(" or ")}, ` +
-      `which "${manifest.id}" did not declare.`
+      `Insufficient permission for "${cap}.${method}".\n` +
+      `Required: ${required.map((p) => `"${p}"`).join(" or ")}`
     );
   }
   return def.run(args, manifest.id, manifest.permissions);

@@ -19,6 +19,7 @@ import { SelectionStore } from "../stores/SelectionStore";
 import { ClipboardStore } from "../stores/ClipboardStore";
 import { UIStore } from "../stores/UIStore";
 import { StatusBarStore } from "../stores/StatusBarStore";
+import { NotificationStore } from "../stores/NotificationStore";
 import { AppBridge } from "../app-bridge/AppBridge";
 
 /** Read-only view of app state for isVisible/isEnabled predicates. */
@@ -141,7 +142,8 @@ class ModuleRegistryClass {
       await action.execute();
     } catch (err) {
       console.error(`[ModuleRegistry] Action "${actionId}" failed:`, err);
-      EventBus.emit(Events.Error.action, { actionId, error: err });
+      const message = err instanceof Error ? err.message : String(err);
+      NotificationStore.error(`"${actionId}" failed`, message);
     }
   }
 
@@ -153,7 +155,8 @@ class ModuleRegistryClass {
       await handler.handle(item);
     } catch (err) {
       console.error(`[ModuleRegistry] Open handler "${handler.id}" failed:`, err);
-      EventBus.emit(Events.Error.action, { actionId: handler.id, error: err });
+      const message = err instanceof Error ? err.message : String(err);
+      NotificationStore.error(`"${handler.id}" failed`, message);
     }
   }
 

@@ -155,8 +155,9 @@ export class SandboxHost {
     this.worker.terminate();
   }
 
-  private send(msg: HostToWorker): void {
+  private send(msg: HostToWorker): Promise<void> {
     this.worker.postMessage(msg);
+    return Promise.resolve();
   }
 
   private onMessage(
