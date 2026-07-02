@@ -38,7 +38,7 @@ use modules::{
     write_module_config,
 };
 use preview::{preview_update, quick_look};
-use secrets::{secret_delete, secret_get, secret_set};
+use secrets::{secret_delete, secret_delete_all, secret_get, secret_set};
 
 /// Parse CLI matches into a typed struct for the frontend.
 fn parse_cli_args(matches: &tauri_plugin_cli::Matches) -> CliArgs {
@@ -226,6 +226,7 @@ pub fn run() {
             secret_set,
             secret_get,
             secret_delete,
+            secret_delete_all,
             clipboard_write_files,
             clipboard_read_files,
             list_user_modules,
