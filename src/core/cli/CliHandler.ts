@@ -12,6 +12,16 @@ interface CliArgs {
 }
 
 /**
+ * Whether `mutka --run <action>` may EXECUTE a module action. Off by default:
+ * a running instance receives forwarded argv from any second launch (the
+ * single-instance plugin), so with this on, *any* local process/script could fire
+ * `mutka --run core.file-ops.delete` and drive destructive actions on the current
+ * selection with no user interaction. `--list-actions` (read-only) is unaffected.
+ * Flip to true and rebuild only if you deliberately want CLI-scriptable actions.
+ */
+const ENABLE_CLI_RUN: boolean = false;
+
+/**
  * Handles CLI arguments after modules are ready.
  * Called once from useAppBridge after `app:ready`.
  */
@@ -37,6 +47,11 @@ export async function handleCliArgs(): Promise<void> {
   }
 
   if (args.run) {
+    if (!ENABLE_CLI_RUN) {
+      await invoke("cli_output", { text: "✗ --run is disabled in this build (see CliHandler.ts)." });
+      await invoke("cli_exit", { code: 2 });
+      return;
+    }
     await ModuleRegistry.executeAction(args.run);
     await invoke("cli_output", { text: `✓ ran ${args.run}` });
     await invoke("cli_exit", { code: 0 });
@@ -65,7 +80,9 @@ export function listenForForwardedArgs(): void {
     }
 
     if (runIdx !== -1 && argv[runIdx + 1]) {
-      ModuleRegistry.executeAction(argv[runIdx + 1]);
+      // Ignored unless CLI-run is explicitly enabled — a forwarded --run from any
+      // local process must not drive actions on the running window by default.
+      if (ENABLE_CLI_RUN) ModuleRegistry.executeAction(argv[runIdx + 1]);
       return;
     }
 
