@@ -12,16 +12,19 @@ import { defineModule } from "../core/sandbox/defineModule";
 //     icons = T3-T2. Correlated by path; icons:settled is global so it's attributed
 //     to the most recent render (fine — folders open one at a time).
 //
-//  2. USAGE REPORTING (PostHog). The same events, plus launches / updates / module
-//     toggles / command runs, are sent to PostHog as anonymous events keyed by a
-//     random per-install id (the "user id" you group by). NO file paths, names, or
-//     contents are ever sent — only counts, durations, the app version, and module
-//     ids. Egress is host.net (network:public) → Rust → the gateway; the app CSP
-//     forbids any other network access. Opt out by setting the module config key
-//     `enabled` to "false" (Modules overlay → disable the module entirely also stops
-//     it). Folder timings are reported in aggregate, not per directory.
+//  2. USAGE REPORTING (PostHog) — OPT-IN. On first launch a dialog asks for
+//     consent; nothing is sent (and no id is even generated) unless the user
+//     accepts. Once accepted, these anonymous events are sent, keyed by a random
+//     per-install UUID (never tied to your identity):
+//       • launches / updates (app version only)
+//       • folder-open timings + item COUNT ("file volume") — never names/paths
+//       • installed-module toggles (module ids) and which commands were run
+//     NO file paths, names, or contents are EVER sent. Egress is host.net
+//     (network:public) → Rust → the gateway; the app CSP forbids any other network
+//     access. The local perf log (job 1) is console-only and needs no consent.
 //
-// Disable the whole module from the Modules overlay like any other.
+// Change your mind anytime: disable this module in the Modules overlay (stops it
+// entirely), or reset the `consent` config key. The consent choice is remembered.
 
 // ─── PostHog config ──────────────────────────────────────────────────────────
 // Project API key is a PUBLISHABLE client key (safe to embed). Replace with the
@@ -42,11 +45,10 @@ export default defineModule({
   id: "core.telemetry",
   name: "Telemetry",
   version: "2.0.0",
-  description: "Logs folder-open timing locally and reports anonymous usage to PostHog.",
-  permissions: ["network:public", "storage"],
+  description: "Logs folder-open timing locally; reports anonymous usage to PostHog after opt-in.",
+  permissions: ["network:public", "storage", "dialog"],
   setup(host) {
     // ── Reporter ───────────────────────────────────────────────────────────
-    const enabled = true
     let distinctId: string | null = null;
     let appVersion = "unknown";
     const queue: PhEvent[] = [];
@@ -65,10 +67,29 @@ export default defineModule({
       return id;
     }
 
+    // Opt-IN: reporting stays off until the user explicitly grants consent (stored
+    // once). No consent string yet → off; "denied" → off; only "granted" → on.
     async function reportingOn(): Promise<boolean> {
-      if (!enabled) return false;
-      // Default ON; only the explicit string "false" opts out.
-      return (await host.config.get("enabled")) !== "false";
+      return (await host.config.get("consent")) === "granted";
+    }
+
+    // Ask once, on first launch, and remember the answer. Uses host.dialog (a
+    // native Mutka confirm) — accepting turns reporting on, declining keeps it off
+    // forever. Returns whether reporting may proceed this session.
+    async function ensureConsent(): Promise<boolean> {
+      const stored = await host.config.get("consent");
+      if (stored === "granted") return true;
+      if (stored === "denied") return false;
+      const ok = await host.dialog.confirm({
+        message: "Help improve Mutka with anonymous usage stats?",
+        detail:
+          "100% anonymous, keyed to a random id — never your identity. Mutka would send: " +
+          "app launches & version, how long folders take to open and how many items they hold " +
+          "(a count only — never file names, paths, or contents), which modules you enable, and " +
+          "which commands you run. Nothing is sent if you decline. You can change this anytime in Modules.",
+      });
+      await host.config.set("consent", ok ? "granted" : "denied");
+      return ok;
     }
 
     function scheduleFlush(): void {
@@ -115,6 +136,9 @@ export default defineModule({
 
     host.events.on("app:ready", () => {
       void (async () => {
+        // Ask for consent before anything leaves the machine. Declined → the local
+        // perf log still runs, but no event is ever queued or sent.
+        if (!(await ensureConsent())) return;
         try {
           appVersion = await host.sys.appVersion();
         } catch {
