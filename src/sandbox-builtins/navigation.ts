@@ -8,7 +8,8 @@ export default defineModule({
   name: "Navigation",
   version: "1.0.0",
   description: "Default open behavior: folders navigate in place, files open with the system.",
-  permissions: ["navigation", "fs:read"],
+  // navigate needs `navigation`; opening a file/package launches an app → `launch`.
+  permissions: ["navigation", "launch"],
   commands: [
     { id: "core.navigation.go-back", label: "Go Back", shortcut: "meta+[" },
     { id: "core.navigation.go-forward", label: "Go Forward", shortcut: "meta+]" },

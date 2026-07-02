@@ -36,6 +36,7 @@ export type ModulePermission =
   | "secrets"        // reads/writes its own credentials in the macOS Keychain
   | "ui"             // renders declarative panels/popups/settings + status-bar items
   | "discovery"      // contributes a module-discovery source (+ probes module sources)
+  | "launch"         // opens files in / launches external applications (Launch Services)
   | "shell";         // executes shell or system commands
 
 // ─── Sidebar items (declarative left-menu entries) ────────────────────────────

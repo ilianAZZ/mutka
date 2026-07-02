@@ -75,6 +75,33 @@ describe("fs permissions", () => {
   });
 });
 
+// ─── Launching apps is gated by `launch`, separate from fs:read ───────────────
+describe("launch permission", () => {
+  it("denies fs.openItem with only fs:read (opening can launch an app)", async () => {
+    await expect(
+      dispatchCapability(manifest(["fs:read"]), "fs", "openItem", ["/tmp/x"])
+    ).rejects.toThrow(/Permission denied/);
+    expect(invoke).not.toHaveBeenCalled();
+  });
+
+  it("allows fs.openItem with launch", async () => {
+    await dispatchCapability(manifest(["launch"]), "fs", "openItem", ["/tmp/x"]);
+    expect(invoke).toHaveBeenCalledWith("open_item", expect.objectContaining({ path: "/tmp/x" }));
+  });
+
+  it("denies sys.openWith without launch (even with fs:read)", async () => {
+    await expect(
+      dispatchCapability(manifest(["fs:read"]), "sys", "openWith", ["/tmp/x", "/Applications/A.app"])
+    ).rejects.toThrow(/Permission denied/);
+    expect(invoke).not.toHaveBeenCalled();
+  });
+
+  it("still lets sys.appsForFile run with fs:read (listing apps only inspects the file)", async () => {
+    await dispatchCapability(manifest(["fs:read"]), "sys", "appsForFile", ["/tmp/x"]);
+    expect(invoke).toHaveBeenCalledWith("apps_for_file", expect.objectContaining({ path: "/tmp/x" }));
+  });
+});
+
 // ─── Network is gated by network:public / network:local, with tier flags ──────
 describe("network permissions", () => {
   it("denies net.request without any network permission", async () => {

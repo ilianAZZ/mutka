@@ -10,8 +10,8 @@ export default defineModule({
   version: "1.0.0",
   description: "Open the selected item with the system default app.",
   permissions: [
-    // "fs:read"
-  ], // openItem requires fs:read — remove this and the call is denied
+    // "launch"
+  ], // openItem requires "launch" — remove this and the call is denied
   commands: [
     {
       id: "core.reveal.open-with-system",

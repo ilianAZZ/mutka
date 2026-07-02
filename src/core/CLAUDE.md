@@ -125,7 +125,9 @@ The module execution + permission layer. Files:
 
 Permissions: `fs:read`, `fs:write`, `fs:temp`, `clipboard:read`, `clipboard:write`,
 `navigation`, `view`, `dialog`, `network:public`, `network:local`, `storage`, `secrets`,
-`ui`, `discovery`, `shell`. A module must declare every one it uses. `ui` gates
+`ui`, `discovery`, `launch`, `shell`. A module must declare every one it uses.
+`launch` (open a file in / run an external app via `open_item`/`open_with`) is split
+from `fs:read`, so a read-only grant can never silently launch an app. `ui` gates
 declarative UI surfaces (`ui.*`) and status-bar items (`statusbar.*`). Network is two
 tiers — `network:public` (HTTPS to public domains only, https enforced; IPs refused)
 and `network:local` (http/https to a private IP range or `localhost`; public IPs

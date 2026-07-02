@@ -86,6 +86,11 @@ export const PERMISSION_INFO: Record<ModulePermission, PermissionInfo> = {
     description: "Contribute a source that finds and fetches other installable modules.",
     dangerous: true,
   },
+  launch: {
+    label: "Launch apps",
+    description: "Open files in and launch external applications — can run other apps on your Mac.",
+    dangerous: true,
+  },
   shell: {
     label: "Run commands",
     description: "Execute shell or system commands.",
