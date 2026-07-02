@@ -226,3 +226,14 @@ When adding a new crate, add a comment explaining why it's needed.
 - **No business logic**: File filtering, sorting preferences, module configuration → TypeScript
 - **No state**: Commands are stateless. State lives in the frontend.
 - **No macOS UI** (NSMenu, NSAlert, etc.): All UI is React. Rust handles system calls only.
+
+---
+
+## Web inspector (devtools)
+
+`tauri.conf.json` deliberately does **not** set the window's `devtools` flag, so it
+takes the Tauri default: devtools are available in **debug** builds (dev) and
+**off in release**. Never re-add `"devtools": true` — that would ship the inspector
+in the production app, easing IPC probing and giving a "paste this in the console"
+social-engineering foothold (the IPC can reach every command). To debug a release
+issue, build locally in debug rather than enabling it in the shipped config.
