@@ -1,6 +1,7 @@
 import { createCapabilityTable } from "./capabilities";
 import type { CapabilityDef } from "./capabilities";
 import type { SandboxManifest } from "./protocol";
+import { PermissionError } from "./PermissionError";
 
 const capabilities = createCapabilityTable();
 
@@ -33,10 +34,7 @@ export async function dispatchCapability(
   // module holds then bounds what the operation may do, enforced downstream).
   const required = Array.isArray(def.permission) ? def.permission : [def.permission];
   if (!required.some((p) => manifest.permissions.includes(p))) {
-    throw new Error(
-      `Insufficient permission for "${cap}.${method}".\n` +
-      `Required: ${required.map((p) => `"${p}"`).join(" or ")}`
-    );
+    throw new PermissionError(cap, method, required);
   }
   return def.run(args, manifest.id, manifest.permissions);
 }
