@@ -38,6 +38,9 @@ export function useDirectoryListing(currentDir: string): DirectoryListing {
     }
   }, [currentDir]);
 
+  // refresh() only setState after an await (or in .catch), so this is an async
+  // fetch-on-change, not a synchronous render cascade.
+  // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => { refresh(); }, [refresh]);
   useEffect(() => EventBus.on(Events.View.changed, () => { refresh(); }), [refresh]);
 

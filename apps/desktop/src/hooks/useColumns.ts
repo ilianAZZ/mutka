@@ -36,6 +36,7 @@ export function useColumns(files: FileItem[], currentDir: string, homeDir: strin
   // event fires - NOT on every App render (selection, dialogs, …), which would
   // re-read every cell and hand FileList a new object each time.
   return useMemo<UseColumnsResult>(() => {
+    void version; // recompute trigger: a bumped `version` (module change / cell resolve) re-reads cells
     const columns = ColumnsRegistry.columnsForDir(currentDir, homeDir);
     const cellData: ColumnCellData = {};
     if (columns.length) {

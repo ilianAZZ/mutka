@@ -47,9 +47,11 @@ export function FileList({
   onSelect, onOpen, onSortChange, onModifierOpen, onMiddleClick, onMoveItems, onDropExternal, onNativeDrag,
   onRendered,
 }: Props) {
-  const columns = extraColumns ?? [];
+  // Memoize the fallback so an absent `extraColumns` doesn't hand a fresh []
+  // to gridStyle's deps every render.
+  const columns = useMemo(() => extraColumns ?? [], [extraColumns]);
 
-  useLayoutEffect(() => { onRendered?.(files.length); }, [files]);
+  useLayoutEffect(() => { onRendered?.(files.length); }, [files, onRendered]);
 
   useEffect(() => { FileIconRegistry.prefetch(files); }, [files]);
 
@@ -102,6 +104,7 @@ export function FileList({
 
   // ── Virtualization ──────────────────────────────────────────────────────
   const scrollRef = useRef<HTMLDivElement>(null);
+  // eslint-disable-next-line react-hooks/incompatible-library -- TanStack Virtual returns non-memoizable functions; nothing to fix here.
   const rowVirtualizer = useVirtualizer({
     count: files.length,
     getScrollElement: () => scrollRef.current,

@@ -73,6 +73,10 @@ export function App() {
   const { homeDir, showSettings, showModules, selected, clipboard, listing } = useStoreSnapshots();
   const { currentDir, canGoBack, canGoForward, navigateTo, goBack, goForward, goUp } = useNavigation();
   const currentDirRef = useRef(currentDir);
+  // Written during render on purpose: FileList's onRendered layout effect (a
+  // child, so it runs before any effect here) reads this via handleRendered and
+  // must see the current dir. A post-commit effect would be one dir behind.
+  // eslint-disable-next-line react-hooks/refs
   currentDirRef.current = currentDir;
   const { refresh, loadError } = useDirectoryListing(currentDir);
   const { rightPanels, sidebarItemGroups } = useSidebarContributions();

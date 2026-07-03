@@ -23,18 +23,18 @@ export function Breadcrumb({ path, onNavigate }: Props) {
   const [draft, setDraft] = useState(path);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  // Entering edit mode (Windows-style): prefill with the full path and select it
-  // all so the user can copy it or type/paste a new one immediately.
+  // Entering edit mode (Windows-style): focus the input and select all so the
+  // user can copy it or type/paste a new one immediately. The draft is prefilled
+  // with the path in `handleBackgroundClick`, where edit mode is entered.
   useEffect(() => {
     if (editing) {
-      setDraft(path);
       const input = inputRef.current;
       if (input) {
         input.focus();
         input.select();
       }
     }
-  }, [editing, path]);
+  }, [editing]);
 
   function commit(): void {
     // Normalize the typed path: trim, drop a trailing slash (except for root "/").
@@ -52,7 +52,10 @@ export function Breadcrumb({ path, onNavigate }: Props) {
   // A click on the breadcrumb's empty space (not on a segment button) switches to
   // the editable address bar, mirroring Windows Explorer's behaviour.
   function handleBackgroundClick(e: React.MouseEvent): void {
-    if (e.target === e.currentTarget) setEditing(true);
+    if (e.target === e.currentTarget) {
+      setDraft(path);
+      setEditing(true);
+    }
   }
 
   if (editing) {
