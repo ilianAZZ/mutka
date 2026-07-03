@@ -36,7 +36,7 @@ export default function OpengraphImage() {
               Mutka
             </div>
             <div style={{ fontSize: 30, color: "#5AC8FA", fontWeight: 600 }}>
-              the file explorer made of modules
+              the free file explorer made of modules
             </div>
           </div>
         </div>
@@ -79,7 +79,7 @@ export default function OpengraphImage() {
               color: "#5be58a",
             }}
           >
-            macOS native
+            macOS · Tauri 2
           </span>
           <span
             style={{

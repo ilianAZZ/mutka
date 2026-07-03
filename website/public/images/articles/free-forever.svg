@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <radialGradient id="glow" cx="0.75" cy="0.4" r="0.6">
+      <stop offset="0" stop-color="#ff375f" stop-opacity="0.25"/>
+      <stop offset="1" stop-color="#ff375f" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="630" fill="#110a10"/>
+  <rect width="1200" height="630" fill="url(#glow)"/>
+
+  <!-- radiating lines from heart center -->
+  <g stroke="#ff375f" stroke-width="1.5" opacity="0.2">
+    <line x1="920" y1="260" x2="1120" y2="120"/>
+    <line x1="920" y1="260" x2="1140" y2="220"/>
+    <line x1="920" y1="260" x2="1100" y2="340"/>
+    <line x1="920" y1="260" x2="1080" y2="420"/>
+    <line x1="920" y1="260" x2="760" y2="100"/>
+    <line x1="920" y1="260" x2="740" y2="380"/>
+  </g>
+
+  <!-- heart shape -->
+  <path d="M920 360 C920 360, 820 260, 820 200 C820 150, 860 120, 920 170 C980 120, 1020 150, 1020 200 C1020 260, 920 360, 920 360Z"
+        fill="#ff375f" opacity="0.9"/>
+  <path d="M920 360 C920 360, 820 260, 820 200 C820 150, 860 120, 920 170 C980 120, 1020 150, 1020 200 C1020 260, 920 360, 920 360Z"
+        fill="none" stroke="#ff6b8a" stroke-width="2"/>
+
+  <!-- price tags with $0 -->
+  <rect x="780" y="420" width="80" height="36" rx="8" fill="#ff375f" opacity="0.2" stroke="#ff375f" stroke-width="1"/>
+  <text x="820" y="444" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="16" font-weight="700" fill="#ff375f">$0</text>
+  <rect x="980" y="420" width="120" height="36" rx="8" fill="#ff375f" opacity="0.2" stroke="#ff375f" stroke-width="1"/>
+  <text x="1040" y="444" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="16" font-weight="700" fill="#ff375f">forever</text>
+  <rect x="870" y="100" width="100" height="36" rx="8" fill="#30d158" opacity="0.2" stroke="#30d158" stroke-width="1"/>
+  <text x="920" y="124" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="16" font-weight="700" fill="#30d158">MIT</text>
+
+  <text x="84" y="160" font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="18" font-weight="600" letter-spacing="3" fill="#ff375f">FREE FOREVER</text>
+  <text x="84" y="240" font-family="-apple-system, 'SF Pro Display', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="52" font-weight="700" fill="#f5f7fa">No plan, no sub.</text>
+  <text x="84" y="300" font-family="-apple-system, 'SF Pro Display', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="52" font-weight="700" fill="#f5f7fa">Just free.</text>
+  <text x="84" y="370" font-family="-apple-system, 'SF Pro Display', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="22" fill="#8b93a1">Open source, MIT licensed.</text>
+  <text x="84" y="400" font-family="-apple-system, 'SF Pro Display', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="22" fill="#8b93a1">Donations welcome, never required.</text>
+  
+  <text x="84" y="566" font-family="-apple-system, 'SF Pro Display', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="27" font-weight="700"
+        fill="#f5f7fa">mutka.app</text>
+  <text x="244" y="566" font-family="-apple-system, 'SF Pro Display', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="22"
+        fill="#8b93a1">the free file explorer made of modules</text>
+
+</svg>

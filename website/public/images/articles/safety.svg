@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <radialGradient id="glow" cx="0.72" cy="0.45" r="0.5">
+      <stop offset="0" stop-color="#30d158" stop-opacity="0.15"/>
+      <stop offset="1" stop-color="#30d158" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="630" fill="#0a120e"/>
+  <rect width="1200" height="630" fill="url(#glow)"/>
+
+  <!-- shield outline -->
+  <path d="M870 150 L870 350 Q870 480, 870 480 L870 480" fill="none" stroke="#30d158" stroke-width="0" opacity="0"/>
+
+  <g opacity="0.85">
+  <rect x="740" y="100" width="107" height="34" rx="8" fill="#30d158" opacity="0.15" stroke="#30d158" stroke-width="1"/>
+  <text x="756" y="122" font-family="-apple-system, 'SF Pro Display', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14" font-weight="800" fill="#30d158">✓</text>
+  <text x="772" y="123" font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="14" fill="#30d158" >fs:read</text>
+</g>
+<g opacity="0.35">
+  <rect x="920" y="90" width="195" height="34" rx="8" fill="#ff375f" opacity="0.15" stroke="#ff375f" stroke-width="1"/>
+  <text x="936" y="112" font-family="-apple-system, 'SF Pro Display', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14" font-weight="800" fill="#ff453a">✗</text>
+  <text x="952" y="113" font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="14" fill="#ff375f" text-decoration="line-through">clipboard:write</text>
+</g>
+<g opacity="0.85">
+  <rect x="740" y="200" width="140" height="34" rx="8" fill="#0a84ff" opacity="0.15" stroke="#0a84ff" stroke-width="1"/>
+  <text x="756" y="222" font-family="-apple-system, 'SF Pro Display', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14" font-weight="800" fill="#30d158">✓</text>
+  <text x="772" y="223" font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="14" fill="#0a84ff" >navigation</text>
+</g>
+<g opacity="0.85">
+  <rect x="950" y="200" width="96" height="34" rx="8" fill="#bf5af2" opacity="0.15" stroke="#bf5af2" stroke-width="1"/>
+  <text x="966" y="222" font-family="-apple-system, 'SF Pro Display', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14" font-weight="800" fill="#30d158">✓</text>
+  <text x="982" y="223" font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="14" fill="#bf5af2" >dialog</text>
+</g>
+<g opacity="0.35">
+  <rect x="780" y="310" width="107" height="34" rx="8" fill="#ff9f0a" opacity="0.15" stroke="#ff9f0a" stroke-width="1"/>
+  <text x="796" y="332" font-family="-apple-system, 'SF Pro Display', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14" font-weight="800" fill="#ff453a">✗</text>
+  <text x="812" y="333" font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="14" fill="#ff9f0a" text-decoration="line-through">network</text>
+</g>
+<g opacity="0.85">
+  <rect x="960" y="320" width="52" height="34" rx="8" fill="#5e5ce6" opacity="0.15" stroke="#5e5ce6" stroke-width="1"/>
+  <text x="976" y="342" font-family="-apple-system, 'SF Pro Display', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14" font-weight="800" fill="#30d158">✓</text>
+  <text x="992" y="343" font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="14" fill="#5e5ce6" >ui</text>
+</g>
+<g opacity="0.85">
+  <rect x="740" y="410" width="107" height="34" rx="8" fill="#5ac8fa" opacity="0.15" stroke="#5ac8fa" stroke-width="1"/>
+  <text x="756" y="432" font-family="-apple-system, 'SF Pro Display', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14" font-weight="800" fill="#30d158">✓</text>
+  <text x="772" y="433" font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="14" fill="#5ac8fa" >storage</text>
+</g>
+<g opacity="0.35">
+  <rect x="950" y="430" width="118" height="34" rx="8" fill="#ff375f" opacity="0.15" stroke="#ff375f" stroke-width="1"/>
+  <text x="966" y="452" font-family="-apple-system, 'SF Pro Display', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14" font-weight="800" fill="#ff453a">✗</text>
+  <text x="982" y="453" font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="14" fill="#ff375f" text-decoration="line-through">fs:write</text>
+</g>
+
+
+  <!-- central gateway bar -->
+  <rect x="830" y="240" width="200" height="50" rx="12" fill="#30d158" opacity="0.2" stroke="#30d158" stroke-width="2"/>
+  <text x="930" y="270" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="16" font-weight="800" fill="#30d158">GATEWAY</text>
+
+  <!-- arrows into gateway -->
+  <line x1="790" y1="140" x2="850" y2="240" stroke="#30d158" stroke-width="1" opacity="0.3"/>
+  <line x1="990" y1="140" x2="1000" y2="240" stroke="#ff375f" stroke-width="1" opacity="0.3" stroke-dasharray="4 3"/>
+  <line x1="810" y1="430" x2="850" y2="290" stroke="#5ac8fa" stroke-width="1" opacity="0.3"/>
+
+  <text x="84" y="160" font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="18" font-weight="600" letter-spacing="3" fill="#30d158">SAFETY</text>
+  <text x="84" y="240" font-family="-apple-system, 'SF Pro Display', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="52" font-weight="700" fill="#f5f7fa">Permission</text>
+  <text x="84" y="300" font-family="-apple-system, 'SF Pro Display', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="52" font-weight="700" fill="#f5f7fa">sandbox</text>
+  <text x="84" y="370" font-family="-apple-system, 'SF Pro Display', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="22" fill="#8b93a1">One gateway. Declared permissions.</text>
+  <text x="84" y="400" font-family="-apple-system, 'SF Pro Display', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="22" fill="#8b93a1">Denied = physically unreachable.</text>
+  
+  <text x="84" y="566" font-family="-apple-system, 'SF Pro Display', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="27" font-weight="700"
+        fill="#f5f7fa">mutka.app</text>
+  <text x="244" y="566" font-family="-apple-system, 'SF Pro Display', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="22"
+        fill="#8b93a1">the free file explorer made of modules</text>
+
+</svg>

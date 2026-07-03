@@ -4,6 +4,7 @@
 // them. Adding a feature page = adding one object to this array.
 
 import type { FeatureArticle } from "./types";
+import { COMPARE_ARTICLE } from "./compare";
 
 const SAFETY: FeatureArticle = {
   slug: "safety",
@@ -16,7 +17,7 @@ const SAFETY: FeatureArticle = {
   accent: "#30d158",
   badge: "✓",
   datePublished: "2026-06-27",
-  dateModified: "2026-06-27",
+  dateModified: "2026-06-30",
   related: ["modular-architecture", "extension-manager", "ai-built-modules"],
   sections: [
     {
@@ -36,8 +37,8 @@ const SAFETY: FeatureArticle = {
       heading: "The problem with plugins",
       lede: true,
       body: [
-        "Most extensible apps grant plugins the same power as the app itself. A plugin that should only count words can usually also read your SSH keys, phone home, or delete a folder — because nothing stands between it and the system.",
-        "Mutka takes the opposite stance. The core ships only infrastructure; every feature is a module, and every module states up-front the precise capabilities it needs. The system grants those and nothing more.",
+        "Most extensible apps grant plugins the same power as the app itself. A plugin that should only count words can usually also read your SSH keys, phone home, or delete a folder — because nothing stands between it and the system. Even mainstream platforms acknowledge this: [VS Code's own documentation](https://code.visualstudio.com/docs/editor/extension-runtime-security) states that extensions run with the full privileges of the editor.",
+        "Mutka takes the opposite stance: the classic [principle of least privilege](https://en.wikipedia.org/wiki/Principle_of_least_privilege), applied to a file explorer. The core ships only infrastructure; [every feature is a module](/features/modular-architecture), and every module states up-front the precise capabilities it needs. The system grants those and nothing more.",
       ],
     },
     {
@@ -62,8 +63,8 @@ const SAFETY: FeatureArticle = {
       media: "left",
       visual: "gateway",
       body: [
-        "Trusted built-ins run in-process for speed. Community modules you install run isolated in a Web Worker: no DOM, no `invoke`, no reference to the core. Their only line to the system is a `postMessage` channel.",
-        "That means a denied capability isn't a polite refusal — the worker has no way to perform it at all. The permission gateway is the single, auditable choke point every privileged call must pass through.",
+        "Trusted built-ins run in-process for speed. Community modules you install run isolated in a [Web Worker](https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API): no DOM, no `invoke`, no reference to the core. Their only line to the system is a `postMessage` channel.",
+        "That means a denied capability isn't a polite refusal — the worker has no way to perform it at all. The permission gateway is the single, auditable choke point every privileged call must pass through. You review those permissions in the [extension manager](/features/extension-manager) before anything installs.",
       ],
       cta: [
         { label: "How the sandbox works", href: "/docs/architecture", variant: "primary" },
@@ -166,8 +167,44 @@ const SAFETY: FeatureArticle = {
       ],
     },
     {
+      kind: "sources",
+      intro: "The ideas behind Mutka's sandbox aren't invented here. They build on well-documented platform primitives and decades of security research.",
+      items: [
+        {
+          label: "Web Workers API",
+          href: "https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API",
+          publisher: "MDN Web Docs",
+          note: "The browser isolation primitive Mutka uses to run untrusted modules: no DOM, no shared memory, postMessage only.",
+        },
+        {
+          label: "The Protection of Information in Computer Systems",
+          href: "https://web.mit.edu/Saltzer/www/publications/protection/",
+          publisher: "Saltzer & Schroeder, MIT",
+          note: "The 1975 paper that formalized the principle of least privilege Mutka's permission model follows.",
+        },
+        {
+          label: "Declare permissions: Chrome extensions",
+          href: "https://developer.chrome.com/docs/extensions/develop/concepts/declare-permissions",
+          publisher: "Chrome for Developers",
+          note: "Prior art: browser extensions also declare permissions in a manifest reviewed at install time.",
+        },
+        {
+          label: "Tauri security model",
+          href: "https://v2.tauri.app/security/",
+          publisher: "Tauri",
+          note: "The security architecture of the framework Mutka is built on, including its IPC and capability system.",
+        },
+        {
+          label: "Content Security Policy (CSP)",
+          href: "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CSP",
+          publisher: "MDN Web Docs",
+          note: "The mechanism that blocks all native network egress from modules, making host-proxied HTTP the only way out.",
+        },
+      ],
+    },
+    {
       kind: "cta",
-      heading: "Build something powerful — safely",
+      heading: "Build something powerful, safely",
       body: "Read how the permission model works, then write your first sandboxed module.",
       color: "#30d158",
       links: [
@@ -189,8 +226,8 @@ const MODULAR: FeatureArticle = {
   accent: "#0a84ff",
   badge: "◍",
   datePublished: "2026-06-27",
-  dateModified: "2026-06-27",
-  related: ["extension-manager", "safety", "ai-built-modules"],
+  dateModified: "2026-06-30",
+  related: ["free-forever", "extension-manager", "safety"],
   sections: [
     {
       kind: "hero",
@@ -209,8 +246,8 @@ const MODULAR: FeatureArticle = {
       heading: "The core does almost nothing — on purpose",
       lede: true,
       body: [
-        "A smaller core is a more reliable core. Mutka's infrastructure layer never contains feature logic: no copy, no rename, no navigate. It provides the seams — a module registry, a typed event bus, a shortcut manager and a permission-checked gateway — and gets out of the way.",
-        "Everything a user actually does is a module snapping onto those seams. Copy and paste, file creation, tabs, cloud mounts, list columns — all of it lives outside the core, in files that import nothing from Mutka.",
+        "A smaller core is a more reliable core, in the same [\"do one thing well\" philosophy](http://www.catb.org/~esr/writings/taoup/html/ch01s06.html) that shaped Unix. Mutka's infrastructure layer never contains feature logic: no copy, no rename, no navigate. It provides the seams — a module registry, a typed event bus, a shortcut manager and a [permission-checked gateway](/features/safety) — and gets out of the way.",
+        "Everything a user actually does is a module snapping onto those seams. Copy and paste, file creation, tabs, [cloud mounts](/features/virtual-file-system), list columns — all of it lives outside the core, in files that import nothing from Mutka. No other macOS file manager is built this way; [see how Mutka compares](/features/compare).",
       ],
     },
     {
@@ -225,7 +262,7 @@ const MODULAR: FeatureArticle = {
       bullets: [
         "Authors import nothing — the host object is the entire surface",
         "Commands bind keyboard shortcuts; open handlers claim file types",
-        "Declarative UI lets a module paint panels without React",
+        "[Declarative UI](/features/declarative-ui) lets a module paint panels without React",
       ],
       cta: [{ label: "The defineModule shape", href: "/docs/modules/writing-a-module", variant: "primary" }],
     },
@@ -291,6 +328,36 @@ const MODULAR: FeatureArticle = {
       ],
     },
     {
+      kind: "sources",
+      intro: "Mutka's module system stands on standard web and desktop primitives.",
+      items: [
+        {
+          label: "Tauri 2.0 documentation",
+          href: "https://v2.tauri.app/",
+          publisher: "Tauri",
+          note: "The Rust + WebView framework Mutka is built on: a ~15 MB native binary instead of a bundled browser.",
+        },
+        {
+          label: "JavaScript modules (ESM)",
+          href: "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Modules",
+          publisher: "MDN Web Docs",
+          note: "A Mutka module is one standard ES module file. The format is the platform's, not ours.",
+        },
+        {
+          label: "VS Code Extension API",
+          href: "https://code.visualstudio.com/api",
+          publisher: "Microsoft",
+          note: "The best-known extensible-editor architecture, useful contrast: powerful, but extensions run unsandboxed with full privileges.",
+        },
+        {
+          label: "Basics of the Unix Philosophy",
+          href: "http://www.catb.org/~esr/writings/taoup/html/ch01s06.html",
+          publisher: "Eric S. Raymond, The Art of Unix Programming",
+          note: "The design tradition behind \"a tiny core plus composable parts\".",
+        },
+      ],
+    },
+    {
       kind: "cta",
       heading: "Write a module in one file",
       body: "No build step, no core imports, no glue. Just defineModule and a host object.",
@@ -298,6 +365,164 @@ const MODULAR: FeatureArticle = {
       links: [
         { label: "Write your first module", href: "/docs/modules/writing-a-module", variant: "primary" },
         { label: "Browse the docs", href: "/docs", variant: "ghost" },
+      ],
+    },
+  ],
+};
+
+const FREE: FeatureArticle = {
+  slug: "free-forever",
+  label: "Free forever",
+  title: "Why Mutka is free: no plan, no subscription",
+  description:
+    "Mutka has no pro tier, no license key and no subscription, and never will. The author on why he gives it away: the app costs nothing to run, and free software is how he learned to love computers.",
+  hook: "No pro tier, no license key, no subscription. Donations welcome, never required.",
+  topics: ["No subscription", "MIT licensed", "Donations optional"],
+  accent: "#ff375f",
+  badge: "♥",
+  datePublished: "2026-07-03",
+  dateModified: "2026-07-03",
+  related: ["modular-architecture", "safety", "extension-manager"],
+  sections: [
+    {
+      kind: "hero",
+      kicker: "no plan, no subscription",
+      title: "Free. Not freemium, not a trial. Just free.",
+      subtitle:
+        "Every feature of Mutka is free for everyone, forever. There is no pro tier waiting behind a paywall, no license key, no account, no subscription that quietly renews. This page explains why, in my own words, since it's a personal decision as much as a technical one.",
+      badges: ["Free forever", "MIT licensed", "No account needed"],
+      cta: [
+        { label: "Get Mutka", href: "/", variant: "primary" },
+        { label: "See how the paid ones compare", href: "/compare", variant: "ghost" },
+      ],
+    },
+    {
+      kind: "prose",
+      heading: "I grew up on free software",
+      lede: true,
+      body: [
+        "I'm simply not used to paying for software; I grew up on the free side of computing. Like a whole generation, I spent years on [WinRAR](https://www.win-rar.com/)'s famous 40-day trial that never quite ended, editing images in [Paint.NET](https://www.getpaint.net/), living on free players, free editors, free tools built by people I'd never meet. I received an enormous amount from that culture without ever being asked for a card number.",
+        "Mutka is my turn to give back. I'd rather receive and give for free within a community than sell to it. That's the whole philosophy. The same spirit shapes the architecture: [everything is a module](/features/modular-architecture) precisely so the community can give features to each other, not buy them from me.",
+      ],
+    },
+    {
+      kind: "grid",
+      heading: "What \"free\" means here",
+      intro: "Not a launch promo, not a freemium funnel. The full app, for everyone.",
+      items: [
+        {
+          title: "No subscription",
+          body: "Nothing renews, nothing expires. The version you download is yours for good.",
+          badge: "∅",
+          color: "#ff375f",
+        },
+        {
+          title: "No pro tier",
+          body: "There is one Mutka. Every feature ships to everyone, with nothing held back for a paid edition.",
+          badge: "1",
+          color: "#0a84ff",
+        },
+        {
+          title: "No license key",
+          body: "No activation, no seat counting, no email wall. Download, open, use.",
+          badge: "⌘",
+          color: "#30d158",
+        },
+        {
+          title: "No account",
+          body: "Mutka doesn't know who you are and doesn't need to. There's nothing to sign up for.",
+          badge: "☺",
+          color: "#ff9f0a",
+        },
+      ],
+    },
+    {
+      kind: "prose",
+      heading: "Why I can afford to give it away",
+      body: [
+        "Honestly? Because Mutka costs me nothing but time. It's a [local-first](https://www.inkandswitch.com/local-first/) desktop app: it runs entirely on your Mac, against your files. There is no server to rent, no infrastructure to keep alive, no per-user cost that grows with downloads. An app with zero marginal cost doesn't need a subscription to survive. Subscriptions exist to feed servers and payrolls, and Mutka has neither.",
+        "The [modular architecture](/features/modular-architecture) is the other half of the answer. I don't have to fund a team to build every feature users ask for: the community (or [an AI](/features/ai-built-modules)) can build them as modules, and the [permission sandbox](/features/safety) makes accepting those contributions safe. A product that grows by gift doesn't need a price.",
+      ],
+    },
+    {
+      kind: "callout",
+      title: "Donations are welcome, never required",
+      body: "If Mutka is useful to you and you feel like giving something back, a donation or a [star on GitHub](https://github.com/ilianAZZ/mutka) genuinely makes my day. But nothing in the app will ever ask, nag or unlock. Giving has to stay optional on both sides; that's the point.",
+      color: "#ff375f",
+    },
+    {
+      kind: "prose",
+      heading: "Open source keeps the promise honest",
+      body: [
+        "\"Free forever\" is easy to say and easy to walk back, unless you give up the ability to walk it back. Mutka is [MIT-licensed](https://opensource.org/license/mit): the source is public, anyone can build it, fork it, or keep it alive without me. Even in the worst case (I lose interest, I disappear, I sell out), the version you have stays free and the community can carry it on. Compare that with [the subscription-only alternatives](/features/compare), where the app stops working the day you stop paying.",
+      ],
+    },
+    {
+      kind: "faq",
+      heading: "Frequently asked",
+      items: [
+        {
+          q: "Will there ever be a paid tier or a subscription?",
+          a: "No. There's nothing a paid tier could pay for: Mutka has no servers and no staff. The full app is free for everyone, and the MIT license makes that irreversible in practice.",
+        },
+        {
+          q: "How do you make money from Mutka, then?",
+          a: "I don't, and that's fine. I'm a senior software engineer and I run other companies; Mutka is what I give back to the community I took so much free software from. Donations are accepted but never required.",
+        },
+        {
+          q: "Doesn't a free app mean I'm the product?",
+          a: "Not here. Mutka has no account, no ads and nothing to sell about you. Anonymous usage telemetry exists but is strictly opt-in, and the code is public, so you can verify all of this instead of trusting it.",
+        },
+        {
+          q: "How can I support the project without money?",
+          a: "Star the repository, report bugs, tell a friend, or best of all, build a module. A community module is worth more to Mutka than any donation.",
+        },
+      ],
+    },
+    {
+      kind: "sources",
+      intro: "The culture and economics behind the decision, for the curious.",
+      items: [
+        {
+          label: "WinRAR",
+          href: "https://www.win-rar.com/",
+          publisher: "win.rar GmbH",
+          note: "The legendary never-ending trial, and the freeware culture a whole generation (me included) grew up on.",
+        },
+        {
+          label: "Paint.NET",
+          href: "https://www.getpaint.net/",
+          publisher: "getpaint.net",
+          note: "A free image editor that millions of people used instead of Photoshop. Another piece of the free-software ecosystem I grew up on.",
+        },
+        {
+          label: "The MIT License",
+          href: "https://opensource.org/license/mit",
+          publisher: "Open Source Initiative",
+          note: "The license Mutka ships under: the legal mechanism that makes \"free forever\" more than a promise.",
+        },
+        {
+          label: "Local-first software",
+          href: "https://www.inkandswitch.com/local-first/",
+          publisher: "Ink & Switch",
+          note: "The research essay on software that runs on your device instead of someone's server; it's why Mutka has no infrastructure bill.",
+        },
+        {
+          label: "GitHub Sponsors",
+          href: "https://docs.github.com/en/sponsors",
+          publisher: "GitHub Docs",
+          note: "How optional, no-strings funding of open-source work operates.",
+        },
+      ],
+    },
+    {
+      kind: "cta",
+      heading: "Take it, it's yours",
+      body: "Download Mutka, use every feature, pay nothing. And if you want to give back, give a module.",
+      color: "#ff375f",
+      links: [
+        { label: "Get Mutka, it's free", href: "/", variant: "primary" },
+        { label: "Build a module instead", href: "/docs/modules/writing-a-module", variant: "ghost" },
       ],
     },
   ],
@@ -314,7 +539,7 @@ const MANAGER: FeatureArticle = {
   accent: "#bf5af2",
   badge: "⊕",
   datePublished: "2026-06-27",
-  dateModified: "2026-06-27",
+  dateModified: "2026-06-30",
   related: ["safety", "modular-architecture", "ai-built-modules"],
   sections: [
     {
@@ -345,7 +570,7 @@ const MANAGER: FeatureArticle = {
       visual: "manager",
       body: [
         "Installing isn't blind. Before a module is written to disk, Mutka shows an install review: the module's identity, what it does, and the full list of permissions it requests — with the dangerous ones flagged.",
-        "You decide with the facts in front of you. The same permissions you approve here are the only ones the gateway will ever honour for that module.",
+        "You decide with the facts in front of you. The same permissions you approve here are the only ones the [permission gateway](/features/safety) will ever honour for that module.",
       ],
       bullets: [
         "Full permission list, dangerous ones highlighted",
@@ -404,6 +629,30 @@ const MANAGER: FeatureArticle = {
       ],
     },
     {
+      kind: "sources",
+      intro: "Install review, marketplace trust and live extension lifecycles are well-studied problems.",
+      items: [
+        {
+          label: "Chrome Web Store review process",
+          href: "https://developer.chrome.com/docs/webstore/review-process",
+          publisher: "Chrome for Developers",
+          note: "How the largest extension store gates what ships: review plus declared permissions, the model Mutka's install review mirrors locally.",
+        },
+        {
+          label: "Extension Marketplace",
+          href: "https://code.visualstudio.com/docs/editor/extension-marketplace",
+          publisher: "Microsoft, VS Code docs",
+          note: "The reference UX for browsing, installing and managing editor extensions from a single panel.",
+        },
+        {
+          label: "About supply chain security",
+          href: "https://docs.github.com/en/code-security/supply-chain-security/understanding-your-software-supply-chain/about-supply-chain-security",
+          publisher: "GitHub Docs",
+          note: "Why validating third-party code before it runs matters, which is what Mutka does in a throwaway worker.",
+        },
+      ],
+    },
+    {
       kind: "cta",
       heading: "Ready to publish your own?",
       body: "Build a module, then share it with the community catalog.",
@@ -427,7 +676,7 @@ const AI: FeatureArticle = {
   accent: "#ff9f0a",
   badge: "✦",
   datePublished: "2026-06-27",
-  dateModified: "2026-06-27",
+  dateModified: "2026-06-30",
   related: ["modular-architecture", "safety", "extension-manager"],
   sections: [
     {
@@ -448,7 +697,7 @@ const AI: FeatureArticle = {
       lede: true,
       body: [
         "Generating code for a sprawling plugin API is hard: an AI has to know dozens of imports, a build configuration and the hidden conventions of a codebase. Mutka removes all of that.",
-        "A module is a single ESM file that exports `defineModule({ … })`. It imports nothing, needs no compilation, and reaches the system only through one `host` object. There is barely any surface for the model to get wrong.",
+        "A module is a single [ESM file](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Modules) that exports `defineModule({ … })`. It imports nothing, needs no compilation, and reaches the system only through one `host` object — [the same shape every built-in feature uses](/features/modular-architecture). There is barely any surface for the model to get wrong.",
       ],
     },
     {
@@ -458,7 +707,7 @@ const AI: FeatureArticle = {
       visual: "ai",
       body: [
         "Tell your AI assistant what you want — \"add a word-count column for .txt files\" — and it can produce a complete, working module in one file. No scaffolding, no wiring, no glue.",
-        "Save the result to `~/.mutka/modules/`, enable it in the manager, and it runs. Because permissions are explicit, the generated module can't quietly overreach beyond what it declared.",
+        "Save the result to `~/.mutka/modules/`, enable it in the [manager](/features/extension-manager), and it runs. Because permissions are explicit, the generated module can't quietly overreach beyond what it declared: the [sandbox](/features/safety) holds AI-written code to the same rules as human-written code.",
       ],
       bullets: [
         "One file to generate — nothing to scaffold",
@@ -532,6 +781,30 @@ const AI: FeatureArticle = {
       ],
     },
     {
+      kind: "sources",
+      intro: "Why small, self-contained targets are what code-generating models do best.",
+      items: [
+        {
+          label: "Building effective agents",
+          href: "https://www.anthropic.com/engineering/building-effective-agents",
+          publisher: "Anthropic",
+          note: "Anthropic's engineering guidance: simple, well-scoped interfaces are what LLM-driven coding handles most reliably.",
+        },
+        {
+          label: "GitHub Copilot documentation",
+          href: "https://docs.github.com/en/copilot",
+          publisher: "GitHub Docs",
+          note: "The mainstream AI pair-programmer, the kind of tool a one-file module format is designed to meet halfway.",
+        },
+        {
+          label: "JavaScript modules (ESM)",
+          href: "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Modules",
+          publisher: "MDN Web Docs",
+          note: "The standard format a generated Mutka module targets: no bundler, no transpiler, no lock-in.",
+        },
+      ],
+    },
+    {
       kind: "cta",
       heading: "Generate your first module",
       body: "Open the writing guide, hand it to your AI, and plug the result in.",
@@ -555,7 +828,7 @@ const DECLARATIVE: FeatureArticle = {
   accent: "#5e5ce6",
   badge: "▦",
   datePublished: "2026-06-28",
-  dateModified: "2026-06-28",
+  dateModified: "2026-06-30",
   related: ["modular-architecture", "safety", "virtual-file-system"],
   sections: [
     {
@@ -575,8 +848,8 @@ const DECLARATIVE: FeatureArticle = {
       heading: "You can't postMessage a component",
       lede: true,
       body: [
-        "A community module lives behind an isolation boundary: no DOM, no document, no way to mount a React tree into Mutka's window. That isolation is the whole point of the sandbox — but UI still has to come from somewhere.",
-        "So a module never sends UI. It sends a description of UI: a small, serializable `UINode` tree. The host receives that JSON and renders it with its own trusted, on-brand components. The module decides what; Mutka decides how it looks.",
+        "A community module lives behind an isolation boundary: no DOM, no document, no way to mount a React tree into Mutka's window. That isolation is [the whole point of the sandbox](/features/safety) — but UI still has to come from somewhere. Everything crossing a worker boundary must survive the [structured clone algorithm](https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API/Structured_clone_algorithm), and a component can't.",
+        "So a module never sends UI. It sends a description of UI: a small, serializable `UINode` tree. The host receives that JSON and renders it with its own trusted, on-brand components. The module decides what; Mutka decides how it looks — the same declarative idea behind [SwiftUI](https://developer.apple.com/xcode/swiftui/), applied across a process boundary.",
       ],
     },
     {
@@ -623,8 +896,8 @@ const DECLARATIVE: FeatureArticle = {
       media: "left",
       visual: "manager",
       body: [
-        "A form is one `form` node carrying a `FormSchema` — a JSON-Schema Draft-7 subset, the standard wire format. The host renders the inputs, validates, and returns the collected values to your handler.",
-        "Authors can generate that schema from zod (`z.toJSONSchema()`); the host never imports zod, it just reads the schema. You describe the fields; Mutka builds the native form.",
+        "A form is one `form` node carrying a `FormSchema` — a [JSON-Schema Draft-7](https://json-schema.org/draft-07) subset, the standard wire format. The host renders the inputs, validates, and returns the collected values to your handler.",
+        "Authors can generate that schema from [zod](https://zod.dev) (`z.toJSONSchema()`); the host never imports zod, it just reads the schema. You describe the fields; Mutka builds the native form.",
       ],
     },
     {
@@ -657,6 +930,36 @@ const DECLARATIVE: FeatureArticle = {
       ],
     },
     {
+      kind: "sources",
+      intro: "The standards and prior art behind UI-as-data.",
+      items: [
+        {
+          label: "Structured clone algorithm",
+          href: "https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API/Structured_clone_algorithm",
+          publisher: "MDN Web Docs",
+          note: "The rule that defines what can cross a worker boundary, and why a UINode tree can but a React component can't.",
+        },
+        {
+          label: "JSON Schema Draft-07",
+          href: "https://json-schema.org/draft-07",
+          publisher: "JSON Schema",
+          note: "The standard Mutka's FormSchema is a subset of: forms are described in an open wire format, not a proprietary one.",
+        },
+        {
+          label: "SwiftUI",
+          href: "https://developer.apple.com/xcode/swiftui/",
+          publisher: "Apple Developer",
+          note: "Apple's declarative-UI framework, the design lineage of describing interfaces as data.",
+        },
+        {
+          label: "Zod",
+          href: "https://zod.dev",
+          publisher: "zod.dev",
+          note: "The TypeScript schema library module authors can use to generate their form schemas.",
+        },
+      ],
+    },
+    {
       kind: "cta",
       heading: "Paint a panel without a framework",
       body: "Describe your UI as nodes and let Mutka render it natively.",
@@ -680,7 +983,7 @@ const VFS: FeatureArticle = {
   accent: "#5ac8fa",
   badge: "☁",
   datePublished: "2026-06-28",
-  dateModified: "2026-06-28",
+  dateModified: "2026-06-30",
   related: ["modular-architecture", "declarative-ui", "safety"],
   sections: [
     {
@@ -711,7 +1014,7 @@ const VFS: FeatureArticle = {
       visual: "window",
       body: [
         "A module declares a sidebar place pointing at its own scheme — say `nextcloud://` — and a handler that turns a path into a list of `FileItem`s. Mutka renders that list with its normal file view: icons, columns, selection, breadcrumbs.",
-        "The entries are fetched over the host-proxied network, gated by the module's declared network tier — so a virtual filesystem reaches a remote server without ever getting raw socket access.",
+        "The entries are fetched over the host-proxied network, gated by the module's [declared network tier](/features/safety) — so a virtual filesystem reaches a remote server without ever getting raw socket access. Its connection settings can be a [declarative form](/features/declarative-ui) in the settings panel.",
       ],
       bullets: [
         "One sidebar Place per mount, grouped under its own category",
@@ -772,6 +1075,36 @@ const VFS: FeatureArticle = {
       ],
     },
     {
+      kind: "sources",
+      intro: "The protocols and prior art a virtual-filesystem module builds on.",
+      items: [
+        {
+          label: "RFC 4918: HTTP Extensions for WebDAV",
+          href: "https://datatracker.ietf.org/doc/html/rfc4918",
+          publisher: "IETF",
+          note: "The WebDAV standard the com.webdav dev-module speaks to list and browse remote shares.",
+        },
+        {
+          label: "Amazon S3 ListObjectsV2 API",
+          href: "https://docs.aws.amazon.com/AmazonS3/latest/API/API_ListObjectsV2.html",
+          publisher: "AWS Documentation",
+          note: "The listing call an S3-style mount is built on: one HTTP request per directory view.",
+        },
+        {
+          label: "Accessing Nextcloud files via WebDAV",
+          href: "https://docs.nextcloud.com/server/latest/user_manual/en/files/access_webdav.html",
+          publisher: "Nextcloud Docs",
+          note: "How a self-hosted Nextcloud exposes files over WebDAV, which is exactly what a Mutka mount consumes.",
+        },
+        {
+          label: "libfuse — Filesystem in Userspace",
+          href: "https://github.com/libfuse/libfuse",
+          publisher: "GitHub",
+          note: "The classic prior art for user-space virtual filesystems; Mutka moves the same idea into a sandboxed module.",
+        },
+      ],
+    },
+    {
       kind: "cta",
       heading: "Mount a remote as a Place",
       body: "Claim a scheme, return listings, and the cloud becomes a folder.",
@@ -787,6 +1120,8 @@ const VFS: FeatureArticle = {
 /** All feature articles, in the order they appear on the hub. */
 export const FEATURE_ARTICLES: FeatureArticle[] = [
   MODULAR,
+  FREE,
+  COMPARE_ARTICLE,
   SAFETY,
   MANAGER,
   AI,

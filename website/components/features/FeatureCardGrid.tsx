@@ -2,9 +2,11 @@ import Link from "next/link";
 import { FEATURE_ARTICLES } from "@/lib/features/articles";
 import type { FeatureArticle } from "@/lib/features/types";
 
-// A polished, reusable grid of feature-article cards. Shared by the homepage
+// A polished, reusable grid of article cards. Shared by the homepage
 // showcase and the /features hub so they can never drift. Every article is an
-// equal card so the rows stay symmetric whatever the article count.
+// equal card so the rows stay symmetric whatever the article count. Each card
+// opens with the article's generated cover image (public/images/articles/,
+// produced by scripts/generate-article-images.py).
 
 function Card({ a }: { a: FeatureArticle }) {
   return (
@@ -13,7 +15,15 @@ function Card({ a }: { a: FeatureArticle }) {
       className="feat-card accent-card"
       style={{ ["--ac" as string]: a.accent }}
     >
-      <span className="feat-badge">{a.badge}</span>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={`/images/articles/${a.slug}.jpg`}
+        alt=""
+        width={1200}
+        height={630}
+        loading="lazy"
+        className="feat-thumb"
+      />
       <div className="feat-card-main">
         <span className="feat-label">{a.label}</span>
         <h3 className="feat-title">{a.hook}</h3>

@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#0e1218"/>
+
+  <!-- three product columns -->
+  <rect x="700" y="80" width="140" height="400" rx="16" fill="#0a84ff" opacity="0.12" stroke="#0a84ff" stroke-width="1.5"/>
+  <rect x="860" y="80" width="140" height="400" rx="16" fill="#5ac8fa" opacity="0.08" stroke="#5ac8fa" stroke-width="1"/>
+  <rect x="1020" y="80" width="140" height="400" rx="16" fill="#ff9f0a" opacity="0.08" stroke="#ff9f0a" stroke-width="1"/>
+
+  <!-- Mutka column: check marks -->
+  <text x="770" y="120" text-anchor="middle" font-family="-apple-system, 'SF Pro Display', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#0a84ff">Mutka</text>
+  <g fill="#30d158" font-family="-apple-system, 'SF Pro Display', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="22" font-weight="700">
+    <text x="770" y="180" text-anchor="middle">✓</text>
+    <text x="770" y="220" text-anchor="middle">✓</text>
+    <text x="770" y="260" text-anchor="middle">✓</text>
+    <text x="770" y="300" text-anchor="middle">✓</text>
+    <text x="770" y="340" text-anchor="middle">✓</text>
+    <text x="770" y="380" text-anchor="middle">✓</text>
+    <text x="770" y="420" text-anchor="middle">✓</text>
+    <text x="770" y="460" text-anchor="middle">✓</text>
+  </g>
+
+  <!-- Spacedrive column: some checks, some crosses -->
+  <text x="930" y="120" text-anchor="middle" font-family="-apple-system, 'SF Pro Display', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="16" font-weight="600" fill="#5ac8fa">Spacedrive</text>
+  <g font-family="-apple-system, 'SF Pro Display', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="22" font-weight="700">
+    <text x="930" y="180" text-anchor="middle" fill="#30d158">✓</text>
+    <text x="930" y="220" text-anchor="middle" fill="#30d158">✓</text>
+    <text x="930" y="260" text-anchor="middle" fill="#30d158">✓</text>
+    <text x="930" y="300" text-anchor="middle" fill="#555">✗</text>
+    <text x="930" y="340" text-anchor="middle" fill="#555">✗</text>
+    <text x="930" y="380" text-anchor="middle" fill="#555">✗</text>
+    <text x="930" y="420" text-anchor="middle" fill="#555">✗</text>
+    <text x="930" y="460" text-anchor="middle" fill="#30d158">✓</text>
+  </g>
+
+  <!-- Path Finder column: fewer checks -->
+  <text x="1090" y="120" text-anchor="middle" font-family="-apple-system, 'SF Pro Display', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="16" font-weight="600" fill="#ff9f0a">Path Finder</text>
+  <g font-family="-apple-system, 'SF Pro Display', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="22" font-weight="700">
+    <text x="1090" y="180" text-anchor="middle" fill="#555">✗</text>
+    <text x="1090" y="220" text-anchor="middle" fill="#555">✗</text>
+    <text x="1090" y="260" text-anchor="middle" fill="#30d158">✓</text>
+    <text x="1090" y="300" text-anchor="middle" fill="#555">✗</text>
+    <text x="1090" y="340" text-anchor="middle" fill="#555">✗</text>
+    <text x="1090" y="380" text-anchor="middle" fill="#555">✗</text>
+    <text x="1090" y="420" text-anchor="middle" fill="#555">✗</text>
+    <text x="1090" y="460" text-anchor="middle" fill="#30d158">✓</text>
+  </g>
+
+  <!-- VS badges -->
+  <circle cx="840" cy="280" r="18" fill="#1a2030" stroke="#0a84ff" stroke-width="1.5"/>
+  <text x="840" y="286" text-anchor="middle" font-family="-apple-system, 'SF Pro Display', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#0a84ff">VS</text>
+  <circle cx="1000" cy="280" r="18" fill="#1a2030" stroke="#ff9f0a" stroke-width="1.5"/>
+  <text x="1000" y="286" text-anchor="middle" font-family="-apple-system, 'SF Pro Display', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#ff9f0a">VS</text>
+
+  <text x="84" y="160" font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="18" font-weight="600" letter-spacing="3" fill="#0a84ff">COMPARE</text>
+  <text x="84" y="240" font-family="-apple-system, 'SF Pro Display', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="48" font-weight="700" fill="#f5f7fa">Mutka vs</text>
+  <text x="84" y="300" font-family="-apple-system, 'SF Pro Display', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="48" font-weight="700" fill="#5ac8fa">Spacedrive</text>
+  <text x="84" y="356" font-family="-apple-system, 'SF Pro Display', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="48" font-weight="700" fill="#ff9f0a">vs Path Finder</text>
+  <text x="84" y="420" font-family="-apple-system, 'SF Pro Display', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="22" fill="#8b93a1">Feature-by-feature comparison.</text>
+  
+  <text x="84" y="566" font-family="-apple-system, 'SF Pro Display', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="27" font-weight="700"
+        fill="#f5f7fa">mutka.app</text>
+  <text x="244" y="566" font-family="-apple-system, 'SF Pro Display', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="22"
+        fill="#8b93a1">the free file explorer made of modules</text>
+
+</svg>

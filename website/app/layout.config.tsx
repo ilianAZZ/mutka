@@ -38,6 +38,11 @@ export const baseOptions: BaseLayoutProps = {
       active: "nested-url",
     },
     {
+      text: "Compare",
+      url: "/features/compare",
+      active: "url",
+    },
+    {
       text: "Documentation",
       url: "/docs",
       active: "nested-url",
