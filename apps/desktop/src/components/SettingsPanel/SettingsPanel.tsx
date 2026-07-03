@@ -60,8 +60,10 @@ export function SettingsPanel({ onClose }: SettingsPanelProps) {
   const [cliRunEnabled, setCliRunEnabled] = useState<boolean>(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const labels = useRef<Map<string, string>>(
-    new Map(ModuleRegistry.getActions().map((a) => [a.id, a.label]))
+  // Built once: a stable action-id → label lookup for the keybind rows.
+  const labels = useMemo(
+    () => new Map(ModuleRegistry.getActions().map((a) => [a.id, a.label])),
+    [],
   );
 
   // Modules that contribute a settings section get their own sub-page.
@@ -154,7 +156,7 @@ export function SettingsPanel({ onClose }: SettingsPanelProps) {
     <div className="keybind-list">
       {rows.map((b) => (
         <div key={b.actionId} className="keybind-row">
-          <span className="keybind-label">{labels.current.get(b.actionId) ?? b.actionId}</span>
+          <span className="keybind-label">{labels.get(b.actionId) ?? b.actionId}</span>
           <button
             className={`keybind-chip${capturing === b.actionId ? " keybind-chip--capturing" : ""}${b.isCustom ? " keybind-chip--custom" : ""}`}
             onClick={() => setCapturing(b.actionId)}

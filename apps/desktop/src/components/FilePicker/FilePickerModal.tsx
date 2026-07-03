@@ -51,8 +51,11 @@ export function FilePickerModal({ options, initialDir, onPick }: FilePickerModal
   const groups = useMemo(() => ModuleRegistry.getSidebarItemGroups(), []);
   const sortedItems = useMemo(() => sortFiles(items, sort), [items, sort]);
 
+  // Resets the stale view before the new dir's async listing arrives; the
+  // fetched items/error land later via the promise, not a render cascade.
   useEffect(() => {
     let cancelled = false;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setError(null);
     setSelected([]);
     FileSystemRegistry.readDir(dir)
@@ -104,8 +107,8 @@ export function FilePickerModal({ options, initialDir, onPick }: FilePickerModal
             homeDir: HomeStore.homeDir,
             currentDir: dir,
             onNavigate: setDir,
-            onRunCommand: () => {},
-            onRemoveItem: () => {},
+            onRunCommand: () => { },
+            onRemoveItem: () => { },
           }}
           header={
             <div className="filepicker-breadcrumb">

@@ -21,7 +21,10 @@ export interface AppServices {
  */
 export function useAppBridge(services: AppServices, modulesReady: Promise<unknown>): void {
   const servicesRef = useRef(services);
-  servicesRef.current = services;
+  // Keep the ref pointing at the latest services after each commit. The bridge
+  // getters below only read it later (async, on a module/user action), so a
+  // post-commit update is early enough and avoids writing a ref during render.
+  useEffect(() => { servicesRef.current = services; });
 
   useEffect(() => {
     AppBridge.connect({
