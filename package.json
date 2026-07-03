@@ -25,6 +25,18 @@
     "test:watch": "cd apps/desktop && pnpm test:watch",
     "tauri": "cd apps/desktop && pnpm tauri",
     "prepare": "git config core.hooksPath .githooks || true",
-    "lint": "cd apps/desktop && pnpm lint"
+    "lint": "pnpm lint:js && pnpm lint:md",
+    "lint:js": "eslint .",
+    "lint:md": "markdownlint-cli2",
+    "lint:fix": "eslint . --fix && markdownlint-cli2 --fix"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.6.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.3",
+    "globals": "^17.7.0",
+    "markdownlint-cli2": "^0.23.0",
+    "typescript-eslint": "^8.62.1"
   }
 }

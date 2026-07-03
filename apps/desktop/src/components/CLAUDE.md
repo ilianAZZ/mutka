@@ -9,7 +9,7 @@ callbacks, and know nothing about the file system, modules, or Tauri.
 
 ### 1. One component = one file = one concern
 
-```
+```text
 components/
 ├── FileList/
 │   ├── FileList.tsx      ← renders the scrollable list, owns selection state

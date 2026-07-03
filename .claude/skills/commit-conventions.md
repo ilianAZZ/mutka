@@ -11,7 +11,7 @@ in `CHANGELOG.md`. Always write commits in this format.
 
 ## Format
 
-```
+```text
 type(scope)?: subject
 
 optional body
@@ -39,7 +39,7 @@ optional footer
 Add a `!` before the `:` for anything that breaks a module author's code, and explain
 the migration in a `BREAKING CHANGE:` footer:
 
-```
+```text
 feat!: remove host.net.download
 
 BREAKING CHANGE: host.net.download/upload are gone. Read bytes with
@@ -53,7 +53,7 @@ signature changes.
 
 ## Examples
 
-```
+```text
 feat(modules): add a tags panel to the sidebar
 fix(picker): stop crash when opening an empty folder
 perf(icons): batch icon rendering off the main thread

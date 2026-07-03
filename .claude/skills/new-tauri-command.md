@@ -10,12 +10,14 @@ Use this skill when a module needs to perform a file system or macOS system oper
 ## When to add a Rust command
 
 Add a Tauri command when you need to:
+
 - Read or write the file system
 - Execute a system process (e.g. `open`, `trash`)
 - Access macOS APIs not available via web APIs
 - Perform CPU-intensive operations that would block the UI thread
 
 Do NOT add a Rust command for:
+
 - Business logic (filtering, sorting, state management)
 - UI operations
 - Module configuration
@@ -92,6 +94,7 @@ const result = await invoke<MyStruct[]>("my_new_command", {
 ## Compile and verify
 
 After making Rust changes, check that it compiles:
+
 ```bash
 cargo check --manifest-path src-tauri/Cargo.toml
 ```

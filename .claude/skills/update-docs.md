@@ -61,9 +61,11 @@ documentation for module authors. They are the primary docs to keep in sync.
 1. **Identify the contract** you touched from the list above.
 2. **Find every doc that references it.** Grep the CLAUDE.md files AND the website MDX
    for the old name/shape so nothing stale survives a rename:
+
    ```bash
    grep -rn "OldName" CLAUDE.md apps/desktop/src/**/CLAUDE.md apps/desktop/src-tauri/CLAUDE.md apps/website/content/docs/
    ```
+
 3. **Update the matching file(s)** from the table - both the CLAUDE.md column AND the
    website MDX column. Keep examples compiling - if you changed a signature, fix every
    code snippet that uses it.

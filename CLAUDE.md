@@ -106,6 +106,30 @@ pnpm tauri build
 
 ---
 
+## Linting - always lint before committing
+
+Two linters run from the repo root and cover the JS/TS and Markdown surface:
+
+```bash
+pnpm lint        # eslint + markdownlint, the full check (run this before every commit)
+pnpm lint:js     # eslint only (apps/desktop/src, dev-modules, scripts)
+pnpm lint:md     # markdownlint only (all *.md except CHANGELOG + website MDX)
+pnpm lint:fix    # auto-fix what both linters can
+```
+
+Config lives at the root: `eslint.config.mjs` (flat config, typescript-eslint +
+react-hooks) and `.markdownlint-cli2.jsonc`. The website (`apps/website`) is excluded
+from eslint because Next.js runs its own typecheck/build; Rust is linted separately with
+`cargo clippy`.
+
+**Run `pnpm lint` before every commit and fix anything it reports.** `pnpm lint` must exit
+clean (zero errors) for a commit to be considered ready; treat remaining warnings as debt to
+pay down, not to add to. `react-hooks/rules-of-hooks` is a hard error; the newer
+React-Compiler advisories (`set-state-in-effect`, `refs`) are warnings, so don't introduce
+new ones. If you touch docs, `pnpm lint:md` must stay green too.
+
+---
+
 ## Releasing - merging the release PR is the trigger
 
 Releases run on **release-please + Conventional Commits**; never hand-edit a version,
@@ -307,8 +331,8 @@ reading a directory can't loop back into a refresh (`fs/watcher.rs`).
 
 `App.tsx` calls `ModuleManager.init()`. `collectDescriptors()` (descriptors.ts) gathers three
 sources: **builtin** (`import.meta.glob("../sandbox-builtins/**/*.ts")` → LocalHost), **dev**
-(`dev-modules/*/index.js` raw → SandboxHost, DEV only), and **community** (`list_user_modules`
-+ `read_module_file` → SandboxHost). Per descriptor: enabled → `descriptor.activate()` builds
+(`dev-modules/*/index.js` raw → SandboxHost, DEV only), and **community** (`list_user_modules` +
+`read_module_file` → SandboxHost). Per descriptor: enabled → `descriptor.activate()` builds
 and registers the live host; disabled → `descriptor.probe()` reads the manifest in a throwaway
 worker. `registerProxyModule()` turns the manifest into a `MutkaModule` (each command → a
 `MutkaAction` with its when-clause as the `isVisible` predicate, shortcut bound via

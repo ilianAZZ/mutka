@@ -9,7 +9,7 @@ It must NOT contain business logic. Business logic lives in TypeScript modules.
 
 ## Files
 
-```
+```text
 src-tauri/
 ├── src/
 │   ├── main.rs          ← entry point, calls lib::run()
@@ -89,6 +89,7 @@ pub struct FileItem {
 ```
 
 The matching TypeScript interface in `src/core/types.ts`:
+
 ```typescript
 interface FileItem {
   isDir: boolean;   // matches "isDir"
@@ -175,6 +176,7 @@ wraps its own logic in try/catch, calling `host.refresh()` after a successful mu
 ## macOS-specific setup (lib.rs `run()` function)
 
 The `run()` function sets up:
+
 1. `window-vibrancy` with `NSVisualEffectMaterial::Sidebar` - gives the native blurred background
 2. `setup_mouse_navigation()` - NSEvent monitor for mouse back/forward buttons
 3. All command handlers

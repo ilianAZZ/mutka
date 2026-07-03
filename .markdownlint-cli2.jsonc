@@ -1,0 +1,23 @@
+{
+  // Markdown lint rules for repo docs. Relaxed where the existing docs (large
+  // CLAUDE.md files, MDX, changelog) legitimately need it.
+  "config": {
+    "default": true,
+    "MD013": false, // line length: docs use long lines and ASCII diagrams
+    "MD033": false, // inline HTML: used in README/docs
+    "MD041": false, // first line heading: some files open with badges/frontmatter
+    "MD024": { "siblings_only": true }, // duplicate headings OK across sections (changelog)
+    "MD029": false, // ordered list numbering style varies
+    "MD036": false, // emphasis-as-heading used stylistically
+    "MD060": false // table pipe spacing/alignment: docs use compact tables intentionally
+  },
+  "globs": ["**/*.md"],
+  "ignores": [
+    "**/node_modules/**",
+    "**/dist/**",
+    "**/build/**",
+    "**/.next/**",
+    "CHANGELOG.md",
+    "apps/website/content/**"
+  ]
+}

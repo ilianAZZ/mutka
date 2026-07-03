@@ -9,6 +9,7 @@ Use this skill when you need to handle macOS system events that WKWebView (Tauri
 webview) intercepts before JavaScript sees them.
 
 **Common cases:**
+
 - Mouse back/forward buttons (swipe events, type 31)
 - Special keyboard combos that macOS handles natively (e.g. ⌘[ / ⌘] for webview navigation)
 - Gesture events from a trackpad or mouse driver
@@ -46,6 +47,7 @@ let block = ConcreteBlock::new(|event: Id| -> Id {
 ```
 
 Common NSEvent type values:
+
 | type | Name | When |
 |---|---|---|
 | 1 | leftMouseDown | Left click |
