@@ -1,5 +1,46 @@
 # Changelog
 
+## [2.0.0](https://github.com/ilianAZZ/mutka/compare/v1.1.0...v2.0.0) (2026-07-03)
+
+
+### ⚠ BREAKING CHANGES
+
+* **permissions:** modules calling host.fs.openItem / host.sys.openWith must now declare the `launch` permission (previously `fs:read`).
+
+### Features
+
+* add Ideas & Feature Ledger for envisioned modules and core feasibility ([98c4285](https://github.com/ilianAZZ/mutka/commit/98c4285f3f115708dfb5b99710e592fc3a0ca819))
+* **cli:** disable `--run <action>` by default (opt-in build flag) ([4688943](https://github.com/ilianAZZ/mutka/commit/468894399a161779059cf23c6172e27e51027771))
+* **cli:** disable `--run <action>` by default (opt-in build flag) ([32e4d53](https://github.com/ilianAZZ/mutka/commit/32e4d531038c2f584aa18daeebc746cb7100ae5b))
+* **cli:** move --run setting from build-time to Keychain + add settings UI toggle ([e9dc4fc](https://github.com/ilianAZZ/mutka/commit/e9dc4fcf8e39bd8330d7b910c1fffd2f9d894062))
+* **errors:** enhance error handling and notification integration across modules ([4099a7d](https://github.com/ilianAZZ/mutka/commit/4099a7dd2df5cd0178181c0279d17c5842ab2b6f))
+* **fs:** default Delete to Trash, keep permanent delete ([2b50a1c](https://github.com/ilianAZZ/mutka/commit/2b50a1c74e7483a783295cf764cc61902b369195))
+* **fs:** default Delete to Trash, keep permanent delete as a second action ([14d4ed4](https://github.com/ilianAZZ/mutka/commit/14d4ed4cd31c4b1c1d1e37197894cad24f5fd6db))
+* **modules:** purge a module's secrets and cache on uninstall ([0fe93d5](https://github.com/ilianAZZ/mutka/commit/0fe93d50eb8b3043ef8fe7b23cb5775dd81d41aa))
+* **modules:** purge a module's secrets and cache on uninstall ([e46f017](https://github.com/ilianAZZ/mutka/commit/e46f01718fd2aa8e226513af394b59b24dbb69bd))
+* **permissions:** implement PermissionError class and update error handling in dispatchCapability ([c19689d](https://github.com/ilianAZZ/mutka/commit/c19689d4c9f8f587e81235b6adf3bd8059ebd1f0))
+* **permissions:** split app-launching out of fs:read into a `launch` permission ([ca1a7cb](https://github.com/ilianAZZ/mutka/commit/ca1a7cbb0badcc64572b65ca1b80cb7857056dbe))
+* **reveal:** update version to 1.0.1 and restore launch permission ([bcb5de1](https://github.com/ilianAZZ/mutka/commit/bcb5de1d0906cf7dacb001a47187a9e106ff03e3))
+* **telemetry:** add Settings toggle + declarative consent modal ([d5e31fa](https://github.com/ilianAZZ/mutka/commit/d5e31faea659df8ac130fa66587e1363f023811a))
+* **telemetry:** opt-in consent before any usage reporting ([f5674c1](https://github.com/ilianAZZ/mutka/commit/f5674c19a5b28961d9b829c32b1168290328f8ef))
+* **telemetry:** require opt-in consent before any usage reporting ([7346a70](https://github.com/ilianAZZ/mutka/commit/7346a70af2d3faaab7d7d9aa262673f2a82a02d6))
+* **website:** add article authors, sources, comparison page, cover images and SEO ([d336a58](https://github.com/ilianAZZ/mutka/commit/d336a58ef25963c6d44afe34a71d0cff21ec9d32))
+* **website:** article authors, sources, comparison, cover images & SEO ([b73456f](https://github.com/ilianAZZ/mutka/commit/b73456fb98b89a8626dcd58bfb3f8498bb63970d))
+
+
+### Bug Fixes
+
+* **articles:** fix twitter name ilianazz_ ([cfe9254](https://github.com/ilianAZZ/mutka/commit/cfe925401378123953adfdfd8ec2b1ffb7696d94))
+* **file-list:** roll size units over on rounding so files near 1 MB do not show "1024.0 KB" ([749744c](https://github.com/ilianAZZ/mutka/commit/749744c4ed2699011fdbf1be8cb6a901819365dc))
+* **file-list:** roll size units over on rounding so files near 1 MB don't show "1024.0 KB" ([0f3757e](https://github.com/ilianAZZ/mutka/commit/0f3757e0199c14aa6cbda5a9985907b09b09c10b))
+* **fs:** refuse mutations targeting ~/.mutka (module persistence escape) ([5c7d8e7](https://github.com/ilianAZZ/mutka/commit/5c7d8e7208bfbb9ffc32b387f1607d8da28c9f93))
+* **fs:** refuse mutations targeting ~/.mutka (module persistence escape) ([76fe316](https://github.com/ilianAZZ/mutka/commit/76fe316f39bae4fb3c0a04be953c6623199e55ad))
+* **security:** don't ship the web inspector in release builds ([dd9ee86](https://github.com/ilianAZZ/mutka/commit/dd9ee86b73a0c7b2e79c50cc4805959bfbf1fef9))
+* **security:** don't ship the web inspector in release builds ([0803102](https://github.com/ilianAZZ/mutka/commit/0803102c0021923af3f323d4f684f3461d9d15b3))
+* **ui:** resolve react-hooks lint warnings in the desktop app ([f0b0c83](https://github.com/ilianAZZ/mutka/commit/f0b0c832a52b4379e0ed88f3efa165032007e12a))
+* **ui:** resolve react-hooks lint warnings in the desktop app ([252279f](https://github.com/ilianAZZ/mutka/commit/252279ffe7fbf52d097e43bf037ddf73184c37a6))
+* **website:** add twitter url to author card ([88af843](https://github.com/ilianAZZ/mutka/commit/88af84339ac7b9bccca928544dda6d1060233259))
+
 ## [1.1.0](https://github.com/ilianAZZ/mutka/compare/v1.0.0...v1.1.0) (2026-06-29)
 
 
