@@ -31,7 +31,7 @@ export function useAppBridge(services: AppServices, modulesReady: Promise<unknow
       getDialog: () => servicesRef.current.dialog,
     });
     ModuleRegistry.init();
-    listenForForwardedArgs();
+    void listenForForwardedArgs();
     // Fire the launch hook once modules are registered AND AppBridge is connected,
     // so `core.home` can resolve the home dir and run the initial navigation.
     modulesReady.then(() => {
