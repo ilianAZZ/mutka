@@ -64,7 +64,7 @@ export async function generateMetadata(props: {
       title: article.title,
       description: article.description,
       images: [{ url: imageUrl, alt: article.title }],
-      creator: "@ilianazz",
+      creator: "@ilianazz_",
     },
   };
 }
