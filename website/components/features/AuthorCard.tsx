@@ -31,7 +31,15 @@ export function AuthorCard({ updated }: { updated: string }) {
               rel="noopener noreferrer"
               className="ft-author-link"
             >
-              View LinkedIn profile<span aria-hidden="true">↗</span>
+              View LinkedIn profile <span aria-hidden="true">↗</span>
+            </a>
+            <a
+              href={AUTHOR.twitter}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="ft-author-link"
+            >
+              View Twitter/X profile <span aria-hidden="true">↗</span>
             </a>
             <span className="ft-author-updated">Updated {formatMonth(updated)}</span>
           </div>

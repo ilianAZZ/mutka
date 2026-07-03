@@ -14,6 +14,7 @@ export const AUTHOR = {
   /** Served from public/ — downloaded from ilianazz.com. */
   image: "/images/ilian.png",
   linkedin: "https://www.linkedin.com/in/ilianazz/",
+  twitter: "https://twitter.com/ilianazz_",
   website: "https://ilianazz.com",
 } as const;
 
