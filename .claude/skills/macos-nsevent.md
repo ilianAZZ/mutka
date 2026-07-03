@@ -19,14 +19,14 @@ webview) intercepts before JavaScript sees them.
 
 WKWebView processes many events at the OS level before dispatching them to JavaScript.
 For example: back/forward mouse buttons are converted to `NSEventTypeSwipe` gestures
-by mouse drivers and handled by WKWebView's built-in navigation — the DOM `mousedown`
+by mouse drivers and handled by WKWebView's built-in navigation - the DOM `mousedown`
 event never fires.
 
 The fix is a **Rust `NSEvent` local monitor** that runs *before* WKWebView sees the event.
 
 ---
 
-## Step 1 — Diagnose: what event type is being sent?
+## Step 1 - Diagnose: what event type is being sent?
 
 Add a temporary `NSEventMaskAny` monitor to log all events:
 
@@ -58,7 +58,7 @@ Common NSEvent type values:
 
 ---
 
-## Step 2 — Add dependencies to Cargo.toml
+## Step 2 - Add dependencies to Cargo.toml
 
 ```toml
 [target.'cfg(target_os = "macos")'.dependencies]
@@ -66,12 +66,12 @@ objc = "0.2"
 block = "0.1"
 ```
 
-These are already transitive deps of `window-vibrancy` — declaring them explicitly
+These are already transitive deps of `window-vibrancy` - declaring them explicitly
 just makes the version contract explicit.
 
 ---
 
-## Step 3 — Enable macro imports at crate root (lib.rs top)
+## Step 3 - Enable macro imports at crate root (lib.rs top)
 
 ```rust
 #[cfg(target_os = "macos")]
@@ -84,7 +84,7 @@ Must be at the very top, before any `use` statements.
 
 ---
 
-## Step 4 — Add the Tauri event emitter import
+## Step 4 - Add the Tauri event emitter import
 
 ```rust
 use tauri::{Emitter, Manager};  // Emitter is needed for app_handle.emit()
@@ -92,7 +92,7 @@ use tauri::{Emitter, Manager};  // Emitter is needed for app_handle.emit()
 
 ---
 
-## Step 5 — Create a static AppHandle and optional debounce
+## Step 5 - Create a static AppHandle and optional debounce
 
 ```rust
 // Set once in setup(), read from the NSEvent block.
@@ -106,7 +106,7 @@ static LAST_EVENT: std::sync::Mutex<Option<std::time::Instant>> = std::sync::Mut
 
 ---
 
-## Step 6 — Write the monitor function
+## Step 6 - Write the monitor function
 
 ```rust
 #[cfg(target_os = "macos")]
@@ -158,7 +158,7 @@ unsafe fn setup_my_monitor() {
 
 ---
 
-## Step 7 — Call it in setup()
+## Step 7 - Call it in setup()
 
 ```rust
 .setup(|app| {
@@ -174,9 +174,9 @@ unsafe fn setup_my_monitor() {
 
 ---
 
-## Step 8 — Surface the event to modules
+## Step 8 - Surface the event to modules
 
-Sandboxed modules cannot call `listen()` or `invoke()` — they only receive WHITELISTED
+Sandboxed modules cannot call `listen()` or `invoke()` - they only receive WHITELISTED
 events via `host.events.on(...)`. So a raw Tauri event is bridged in two steps:
 
 **8a.** In the core (e.g. `src/core/input-manager/InputManager.ts`, which runs in the
@@ -220,7 +220,7 @@ Real example: `src/sandbox-builtins/mouse-navigation.ts` subscribes to
 |---|---|
 | `sel` not found at compile time | Add `#[macro_use] extern crate objc;` at crate root |
 | `.emit()` not found | Add `use tauri::Emitter;` |
-| Monitor fires but nothing happens | Check debounce window — driver may send events faster than the threshold |
+| Monitor fires but nothing happens | Check debounce window - driver may send events faster than the threshold |
 | Monitor never fires | Wrong mask. Run diagnostic with `NSEventMaskAny` first |
 | Navigation feels reversed on swipe events | macOS swipe convention: `deltaX > 0` = go back, `deltaX < 0` = go forward. Do NOT flip for standard HID button events (buttonNumber 3=back, 4=forward) |
 | Block crashes at runtime | Always call `block.copy()` before passing to ObjC, then `std::mem::forget(block)` |

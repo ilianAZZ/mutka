@@ -1,20 +1,19 @@
 {
+  // Root typecheck = the desktop app (what CI's `tsc --noEmit` gates). The website
+  // (apps/website), the module SDK (apps/module-sdk) and the playground examples each
+  // have their OWN tsconfig with their own compiler options/paths and are checked by
+  // their own build (next build / dts-bundle-generator), so they are not included here.
+  "extends": "./apps/desktop/tsconfig.json",
   "compilerOptions": {
-    "target": "ES2020",
-    "useDefineForClassFields": true,
-    "lib": ["ES2020", "DOM", "DOM.Iterable"],
-    "module": "ESNext",
-    "skipLibCheck": true,
-    "moduleResolution": "bundler",
-    "allowImportingTsExtensions": true,
-    "resolveJsonModule": true,
-    "isolatedModules": true,
-    "noEmit": true,
-    "jsx": "react-jsx",
-    "strict": true,
-    "noUnusedLocals": false,
-    "noUnusedParameters": false,
-    "noFallthroughCasesInSwitch": true
+    "noEmit": true
   },
-  "include": ["src"]
+  "include": [
+    "apps/desktop/src/**/*.ts",
+    "apps/desktop/src/**/*.tsx"
+  ],
+  "exclude": [
+    "node_modules",
+    "dist",
+    "apps/**/node_modules"
+  ]
 }

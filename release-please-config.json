@@ -8,10 +8,10 @@
       "changelog-path": "CHANGELOG.md",
       "draft": true,
       "extra-files": [
-        { "type": "json", "path": "src-tauri/tauri.conf.json", "jsonpath": "$.version" },
-        { "type": "toml", "path": "src-tauri/Cargo.toml", "jsonpath": "$.package.version" },
-        { "type": "json", "path": "packages/module-sdk/package.json", "jsonpath": "$.version" },
-        { "type": "json", "path": "packages/create-module/package.json", "jsonpath": "$.version" }
+        { "type": "json", "path": "apps/desktop/src-tauri/tauri.conf.json", "jsonpath": "$.version" },
+        { "type": "toml", "path": "apps/desktop/src-tauri/Cargo.toml", "jsonpath": "$.package.version" },
+        { "type": "json", "path": "apps/module-sdk/package.json", "jsonpath": "$.version" },
+        { "type": "json", "path": "apps/create-module/package.json", "jsonpath": "$.version" }
       ]
     }
   }

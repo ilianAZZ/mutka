@@ -3,7 +3,7 @@ name: mutka.app
 services:
   mutka.app-landing:
     build:
-      context: ./website
+      context: ./apps/website
       dockerfile: Dockerfile
     image: ghcr.io/ilianazz/mutka/web:${DEPLOY_ENV:-main}
     container_name: mutka.app-landing

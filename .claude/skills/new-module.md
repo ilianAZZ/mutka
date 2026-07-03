@@ -8,7 +8,7 @@ description: Create a new Mutka module with commands and open handlers using def
 Use this skill whenever asked to add a new feature, command, or open handler to the app.
 
 A module is a single ESM file that does `export default defineModule({ ... })`. It
-imports NOTHING from the core — its only window on the system is the `host` object
+imports NOTHING from the core - its only window on the system is the `host` object
 passed to `setup(host)`. Built-in and community modules use the identical shape.
 
 - **Built-in** modules live at `src/sandbox-builtins/<name>.ts` and run in-process via
@@ -20,9 +20,9 @@ passed to `setup(host)`. Built-in and community modules use the identical shape.
 Every capability a module uses must be declared in `permissions[]`, or the gateway
 denies the call.
 
-> **Community authors get published npm tooling** (see `packages/CLAUDE.md`). They can
+> **Community authors get published npm tooling** (see `apps/module-sdk/` and `apps/create-module/`). They can
 > scaffold a typed TS project with **`npm create @mutka-explorer`** and write against
-> **`@mutka-explorer/module`** — `export default defineModule({…})`, which infers the
+> **`@mutka-explorer/module`** - `export default defineModule({…})`, which infers the
 > `commands[].id`s so `host.onCommand` is checked against them (a typo is a compile error)
 > and is inlined by the bundler so the built file stays import-free. The `host` is
 > precisely typed there (`host.fs.readDir` → `FileItem[]`, etc.). This skill covers
@@ -34,7 +34,7 @@ denies the call.
 ### 1. Choose the module ID
 
 Format: `core.<name>` for built-ins, `<author>.<name>` for community modules.
-The ID is permanent — it can never be renamed after users install the module.
+The ID is permanent - it can never be renamed after users install the module.
 
 ### 2. Create the file
 
@@ -86,7 +86,7 @@ export default defineModule({
 A community module is byte-identical except it drops the `import` and exports the
 object literal directly: `export default { id: "...", ... }`.
 
-### 4. Command visibility — the `when` clause
+### 4. Command visibility - the `when` clause
 
 Visibility is data, not a function (predicates can't cross the worker boundary).
 The host evaluates `when` against the live snapshot.
@@ -109,10 +109,10 @@ The host evaluates `when` against the live snapshot.
 
 Plus, registered inside `setup`:
 
-- `host.onCommand(id, (snapshot) => {})` — run when a command fires.
-- `host.onOpen(handlerId, (item) => {})` — run when an open handler matches (see `add-open-handler`).
-- `host.events.on(event, handler)` — subscribe to a whitelisted event (`"input:mouse-navigate"`, `"file:modifier-open"`).
-- `host.log(...)` — forwarded to the host console, prefixed with the module id.
+- `host.onCommand(id, (snapshot) => {})` - run when a command fires.
+- `host.onOpen(handlerId, (item) => {})` - run when an open handler matches (see `add-open-handler`).
+- `host.events.on(event, handler)` - subscribe to a whitelisted event (`"input:mouse-navigate"`, `"file:modifier-open"`).
+- `host.log(...)` - forwarded to the host console, prefixed with the module id.
 
 Permissions: `fs:read`, `fs:write`, `clipboard:read`, `clipboard:write`, `navigation`,
 `dialog`, `network`, `shell`.
@@ -124,14 +124,14 @@ the runner with `host.onOpen(handlerId, (item) => {})`.
 
 ### 7. If a new Tauri command is needed
 
-Read `src-tauri/CLAUDE.md` and follow the "Adding a Tauri command" steps. Then expose
-it to modules by adding an entry to `src/core/sandbox/capabilities.ts` (the single
-gateway) — modules never call `invoke` directly.
+Read `apps/desktop/src-tauri/CLAUDE.md` and follow the "Adding a Tauri command" steps. Then expose
+it to modules by adding an entry to `apps/desktop/src/core/sandbox/capabilities.ts` (the single
+gateway) - modules never call `invoke` directly.
 
 ## No registration step
 
-Built-in modules are auto-discovered by `src/moduleLoader.ts` (`import.meta.glob` over
-`src/sandbox-builtins/*.ts`). Community modules are loaded from `~/.mutka/modules/`.
+Built-in modules are auto-discovered by `apps/desktop/src/moduleLoader.ts` (`import.meta.glob` over
+`apps/desktop/src/sandbox-builtins/*.ts`). Community modules are loaded from `~/.mutka/modules/`.
 No `App.tsx` changes are ever needed.
 
 ## Checklist before finishing

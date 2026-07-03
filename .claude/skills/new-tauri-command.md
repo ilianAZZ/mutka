@@ -22,10 +22,10 @@ Do NOT add a Rust command for:
 
 ## Step-by-step
 
-### 1. Define the command in `src-tauri/src/lib.rs`
+### 1. Define the command in `apps/desktop/src-tauri/src/lib.rs`
 
 ```rust
-// Always: Result<T, String> — Ok resolves the Promise, Err rejects it
+// Always: Result<T, String> - Ok resolves the Promise, Err rejects it
 // Always: map all errors with .map_err(|e| e.to_string())
 #[tauri::command]
 fn my_new_command(path: String, flag: bool) -> Result<Vec<String>, String> {

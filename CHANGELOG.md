@@ -32,10 +32,10 @@
 * **clipboard:** only 'cut' moves, and always refresh after a paste ([#32](https://github.com/ilianAZZ/mutka/issues/32)) ([4100c9d](https://github.com/ilianAZZ/mutka/commit/4100c9d4bd52460aaf66e4196ec2591a0c4ae7ce))
 * **clipboard:** sync ClipboardStore after copy/cut, unique name on paste conflict ([4a94523](https://github.com/ilianAZZ/mutka/commit/4a94523d524cd06c3a05953bd1fd3a4609cc1083))
 * **clipboard:** sync ClipboardStore after copy/cut, unique name on paste conflict ([8725769](https://github.com/ilianAZZ/mutka/commit/8725769f323faceb3bf37bb8f5fe1d022cb6b868))
-* codebase audit hardening — crashes, blocking ops, correctness, perf ([55703d4](https://github.com/ilianAZZ/mutka/commit/55703d4ca24d30fe31a28d3ffc5b12768f8029ff))
+* codebase audit hardening - crashes, blocking ops, correctness, perf ([55703d4](https://github.com/ilianAZZ/mutka/commit/55703d4ca24d30fe31a28d3ffc5b12768f8029ff))
 * **context-menu:** a module isEnabled throw must not crash the whole menu ([#29](https://github.com/ilianAZZ/mutka/issues/29)) ([a808505](https://github.com/ilianAZZ/mutka/commit/a8085050a520af51f4fc9b6715e187654a093f46))
 * **discovery:** log failing sources + max next-page across sources ([#24](https://github.com/ilianAZZ/mutka/issues/24),25) ([681ac96](https://github.com/ilianAZZ/mutka/commit/681ac9694b2907f2b8f4af64a1052c26007d0012))
-* **drag:** resolve merge conflict — keep both shrinkIcon and safeDragIcon ([921ebc7](https://github.com/ilianAZZ/mutka/commit/921ebc75eb614e2f76bbdc57544a492e1f48659c))
+* **drag:** resolve merge conflict - keep both shrinkIcon and safeDragIcon ([921ebc7](https://github.com/ilianAZZ/mutka/commit/921ebc75eb614e2f76bbdc57544a492e1f48659c))
 * **drop-import:** skip malformed drops + don't abort the batch on one bad file ([#33](https://github.com/ilianAZZ/mutka/issues/33)) ([77c4560](https://github.com/ilianAZZ/mutka/commit/77c45606f425f9ea0b7e409f22f1e3c872d12e9b))
 * **event-bus:** isolate subscriber errors so one bad handler can't starve others ([#7](https://github.com/ilianAZZ/mutka/issues/7)) ([ee1afc6](https://github.com/ilianAZZ/mutka/commit/ee1afc6a61cea0627944ec6a9b86cf6236cb07a0))
 * **file-list:** prioritize internal drag over external drop, shrink drag icon ([cf039dc](https://github.com/ilianAZZ/mutka/commit/cf039dce6556ce9f9c9ca01535a9a4be16eea168))
@@ -75,7 +75,7 @@
 * add dev community modules for folder inspection, image dimensions, SQLite browsing, and WebDAV support ([31e376f](https://github.com/ilianAZZ/mutka/commit/31e376f3da37d89ca6cf103826431542c4dbad5c))
 * add DownloadIcon component and enhance HomePage layout with GitHub and download links ([ce50f78](https://github.com/ilianAZZ/mutka/commit/ce50f78f112aa366b49aadd148505029601f512d))
 * add feature articles and visuals components ([b9f2bfd](https://github.com/ilianAZZ/mutka/commit/b9f2bfd504ff09de4e73e2e26c47228fa675a850))
-* **cli:** add CLI support — mutka &lt;path&gt;, --picker, --run, --list-actions ([56feab2](https://github.com/ilianAZZ/mutka/commit/56feab24381d16e10666d9aa4aaadcb1e754168f))
+* **cli:** add CLI support - mutka &lt;path&gt;, --picker, --run, --list-actions ([56feab2](https://github.com/ilianAZZ/mutka/commit/56feab24381d16e10666d9aa4aaadcb1e754168f))
 * **create-module:** ship a build workflow so discovery finds TS modules ([5a951b8](https://github.com/ilianAZZ/mutka/commit/5a951b8a199fee5e28f2093854c191eba446e0de))
 * **create-module:** ship a build workflow so discovery finds TS modules ([2f178fe](https://github.com/ilianAZZ/mutka/commit/2f178feb3a7e0fb91cc3c106e535c251e9cf7f07))
 * **discovery:** fall back to dist/index.js for TS modules ([6cde555](https://github.com/ilianAZZ/mutka/commit/6cde555470a0a17313cb013de553bc4961311e64))
@@ -108,7 +108,7 @@
 * **module-sdk:** keep author-facing types React-free (no react dep) ([34f3387](https://github.com/ilianAZZ/mutka/commit/34f33874a45312215ee8c2018889241ff16bb564))
 * **modules:** cap module source size on install, read, and probe (5 MiB) ([c025de8](https://github.com/ilianAZZ/mutka/commit/c025de8c107286306f5f252688cf266816fb5e2c))
 * **network:** make the network capability pure I/O (one role, one permission) ([7da819d](https://github.com/ilianAZZ/mutka/commit/7da819d4b62ae97682030eaf6537a4042a8e8b60))
-* **picker:** clarify button labels — "Open Current Folder" vs "Open &lt;file&gt;" ([89cf7ef](https://github.com/ilianAZZ/mutka/commit/89cf7eff1544c982a88432c33931d386f23c990d))
+* **picker:** clarify button labels - "Open Current Folder" vs "Open &lt;file&gt;" ([89cf7ef](https://github.com/ilianAZZ/mutka/commit/89cf7eff1544c982a88432c33931d386f23c990d))
 * **release:** create annotated tag so --follow-tags pushes it ([09816a9](https://github.com/ilianAZZ/mutka/commit/09816a94a44d78b719e49eadbdb6c60105efe4ae))
 * **security:** disable withGlobalTauri (drop the ambient window.__TAURI__) ([3c875c3](https://github.com/ilianAZZ/mutka/commit/3c875c35195fa679352221dddd515540e39a754b))
 * **security:** force module network egress through the gated host.net via CSP ([325b3f7](https://github.com/ilianAZZ/mutka/commit/325b3f7113e2dbd7643485cfaabb93ad77373bc6))
@@ -116,7 +116,7 @@
 * **security:** require fs:read to receive file:external-drop (it carries file bytes) ([3a15ce2](https://github.com/ilianAZZ/mutka/commit/3a15ce2ad9b992537dcc79d417f0d3362b82b01a))
 * **sidebar:** ensure activeId syncs correctly on tab click ([b82f980](https://github.com/ilianAZZ/mutka/commit/b82f98035da697f96d9aa30779f2fe5d889e504b))
 
-## 0.2.0 — 2026-06-26
+## 0.2.0 - 2026-06-26
 
 ### Minor
 
