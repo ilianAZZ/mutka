@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/logo-circle.png" alt="Mutka" width="120" />
+  <img src="apps/desktop/assets/logo-circle.png" alt="Mutka" width="120" />
 </p>
 
 <h1 align="center">Mutka</h1>
@@ -17,7 +17,7 @@
 </p>
 
 <p align="center">
-  <img src="assets/screenshots/explorer.png" alt="Mutka file explorer" width="800" />
+  <img src="apps/desktop/assets/screenshots/explorer.png" alt="Mutka file explorer" width="800" />
 </p>
 
 ---
