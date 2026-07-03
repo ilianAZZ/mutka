@@ -113,7 +113,8 @@ Rust command name (snake_case) → TypeScript invoke name (same snake_case strin
 | `create_file` | `"create_file"` | Create an empty file |
 | `create_dir_cmd` | `"create_dir_cmd"` | Create directory (recursively) |
 | `rename_item` | `"rename_item"` | Rename / move a single item |
-| `delete_item` | `"delete_item"` | Delete file or directory recursively |
+| `delete_item` | `"delete_item"` | Permanently delete file or directory recursively (unrecoverable) |
+| `move_to_trash` | `"move_to_trash"` | Move file or directory to the macOS Trash (recoverable) |
 | `open_item` | `"open_item"` | Open with macOS default app (`open`) |
 | `get_home_dir` | `"get_home_dir"` | Returns `$HOME` |
 | `get_app_version` | `"get_app_version"` | Returns the app build version (`CARGO_PKG_VERSION`) |
@@ -230,6 +231,7 @@ Current dependencies and why they exist:
 | `serde_json` | 1 | JSON parsing |
 | `objc` | 0.2 | ObjC `msg_send!` macros for NSEvent monitoring |
 | `block` | 0.1 | ObjC block creation for `addLocalMonitorForEventsMatchingMask:handler:` |
+| `trash` | 5 | Move items to the macOS Trash (recoverable) for `move_to_trash` |
 
 When adding a new crate, add a comment explaining why it's needed.
 

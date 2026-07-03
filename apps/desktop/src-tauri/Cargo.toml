@@ -60,6 +60,9 @@ tauri-plugin-process = "2"
 tauri-plugin-cli = "2"
 # Forward CLI args to an already-running instance instead of spawning a new one.
 tauri-plugin-single-instance = "2"
+# Move files to the macOS Trash (recoverable) for the default Delete action, instead
+# of an unrecoverable unlink. Uses NSFileManager trashItem under the hood on macOS.
+trash = "5"
 
 [target.'cfg(target_os = "macos")'.dependencies]
 objc = "0.2"

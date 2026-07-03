@@ -10,13 +10,15 @@ export default defineModule({
   id: "core.file-ops",
   name: "File Operations",
   version: "1.0.0",
-  description: "Create, rename, and delete files and folders.",
+  description: "Create, rename, trash, and delete files and folders.",
   permissions: ["fs:write", "fs:read", "dialog"],
   commands: [
     { id: "core.file-ops.new-file", label: "New File", icon: "new-file", shortcut: "meta+alt+n", contextMenu: true, contextMenuCategory: "File" },
     { id: "core.file-ops.new-folder", label: "New Folder", icon: "new-folder", shortcut: "meta+shift+n", contextMenu: true, contextMenuCategory: "File" },
     { id: "core.file-ops.rename", label: "Rename", icon: "rename", shortcut: "f2", contextMenu: true, contextMenuCategory: "Selection", when: { selection: "single" } },
-    { id: "core.file-ops.delete", label: "Delete", icon: "delete", shortcut: "meta+backspace", contextMenu: true, contextMenuCategory: "Selection", when: { selection: "some" } },
+    // ⌘⌫ moves to the Trash (recoverable); ⌥⌘⌫ erases immediately. Mirrors Finder.
+    { id: "core.file-ops.trash", label: "Move to Trash", icon: "delete", shortcut: "meta+backspace", contextMenu: true, contextMenuCategory: "Selection", when: { selection: "some" } },
+    { id: "core.file-ops.delete", label: "Delete Immediately", icon: "delete", shortcut: "meta+alt+backspace", contextMenu: true, contextMenuCategory: "Selection", when: { selection: "some" } },
   ],
   setup(host) {
     host.onCommand("core.file-ops.new-file", async (snap) => {
@@ -44,10 +46,27 @@ export default defineModule({
       await host.refresh();
     });
 
+    // Move to Trash - the safe default (⌘⌫). Recoverable from Finder, so no confirm,
+    // matching how Finder trashes without a prompt.
+    host.onCommand("core.file-ops.trash", async (snap) => {
+      const failed: string[] = [];
+      for (const item of snap.selectedItems) {
+        try {
+          await host.fs.trashItem(item.path);
+        } catch (err) {
+          failed.push(item.name);
+          host.log(`trash failed for ${item.name}:`, err);
+        }
+      }
+      await host.refresh();
+      if (failed.length) throw new Error(`Couldn't move to Trash: ${failed.join(", ")}`);
+    });
+
+    // Delete Immediately - the unrecoverable erase (⌥⌘⌫). Always confirmed.
     host.onCommand("core.file-ops.delete", async (snap) => {
       const names = snap.selectedItems.map((i) => i.name).join(", ");
       const confirmed = (await host.dialog.confirm({
-        message: `Delete "${names}"?`,
+        message: `Delete "${names}" immediately?`,
         detail: "This cannot be undone.",
         destructive: true,
       })) as boolean;

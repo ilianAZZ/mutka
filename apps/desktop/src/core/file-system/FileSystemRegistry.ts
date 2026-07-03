@@ -98,6 +98,14 @@ class FileSystemRegistryClass {
     await invoke("create_file", { path });
   }
 
+  /** Move to the OS Trash (recoverable). Remote/virtual file systems have no trash,
+   *  so a provider path falls back to that provider's delete. */
+  async trashItem(path: string): Promise<void> {
+    const provider = this.providerFor(path);
+    if (provider) return provider.deleteItem(path);
+    await invoke("move_to_trash", { path });
+  }
+
   async deleteItem(path: string): Promise<void> {
     const provider = this.providerFor(path);
     if (provider) return provider.deleteItem(path);

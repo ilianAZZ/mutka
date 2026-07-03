@@ -245,7 +245,8 @@ file for the current capability list rather than a table here (it mirrored the c
 and drifted). Each entry maps one capability (`host.fs.readDir`, `host.board.writeFiles`,
 `host.net.request`, …) to the single `ModulePermission` it requires and the Rust command or
 store that backs it. The mappings worth knowing without opening it: reads are `fs:read`,
-mutations `fs:write`, a temp-only write is `fs:temp`; **launching an app** (`fs.openItem`,
+mutations `fs:write` (both a recoverable `fs.trashItem` → macOS Trash and a permanent
+`fs.deleteItem`), a temp-only write is `fs:temp`; **launching an app** (`fs.openItem`,
 `sys.openWith`) is its own `launch` permission, split from `fs:read`; clipboard is
 `clipboard:read`/`clipboard:write`; and `navigation`, `dialog`, `view`, `ui`, `storage`,
 `secrets`, `network:*`, and `discovery` gate navigation/tabs, dialogs, view+home state, the

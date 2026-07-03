@@ -318,6 +318,19 @@ fn delete_item_blocking(path: String) -> Result<(), String> {
     Ok(())
 }
 
+// The recoverable counterpart of delete_item: moves the item to the macOS Trash so
+// the user can restore it from Finder ("Put Back"). This is the default Delete action;
+// delete_item stays as the explicit "Delete Immediately" (unrecoverable unlink).
+#[tauri::command]
+pub async fn move_to_trash(path: String) -> Result<(), String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        reject_reserved(&path)?;
+        trash::delete(&path).map_err(|e| e.to_string())
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
 #[tauri::command]
 pub fn open_item(path: String) -> Result<(), String> {
     #[cfg(target_os = "macos")]

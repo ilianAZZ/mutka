@@ -47,7 +47,7 @@ export interface CapabilityDef {
  * failure.
  */
 export interface CapabilityMethodMap {
-  fs: "readDir" | "openItem" | "readBytes" | "cloudStatus" | "deleteItem" | "renameItem" | "createFile" | "createFolder" | "copyFiles" | "moveFiles";
+  fs: "readDir" | "openItem" | "readBytes" | "cloudStatus" | "trashItem" | "deleteItem" | "renameItem" | "createFile" | "createFolder" | "copyFiles" | "moveFiles";
   board: "readFiles" | "writeFiles";
   nav: "navigate" | "goBack" | "goForward" | "goUp";
   tabs: "openTab" | "openTabInBackground" | "isActive";
@@ -140,6 +140,7 @@ export function createCapabilityTable(): CapabilityTable {
       openItem:     { permission: "launch",   run: ([p]) => FileSystemRegistry.openItem(p as string) },
       readBytes:    { permission: "fs:read",  run: async ([p]) => base64ToBytes(await invoke<string>("read_file_base64", { path: p })) },
       cloudStatus:  { permission: "fs:read",  run: ([p]) => invoke("cloud_status", { path: p }) },
+      trashItem:    { permission: "fs:write", run: ([p]) => FileSystemRegistry.trashItem(p as string) },
       deleteItem:   { permission: "fs:write", run: ([p]) => FileSystemRegistry.deleteItem(p as string) },
       renameItem:   { permission: "fs:write", run: ([from, to]) => FileSystemRegistry.renameItem(from as string, to as string) },
       createFile:   { permission: "fs:write", run: ([p]) => FileSystemRegistry.createFile(p as string) },
