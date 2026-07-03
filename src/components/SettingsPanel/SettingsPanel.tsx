@@ -1,10 +1,12 @@
 import { useState, useEffect, useCallback, useRef, useMemo } from "react";
+import { invoke } from "@tauri-apps/api/core";
 import type { ThemePreference } from "../../core/theme-manager/theme-manager.types";
 import { ThemeManager } from "../../core/theme-manager/ThemeManager";
 import { ShortcutManager, type KeyBinding } from "../../core/shortcut-manager/ShortcutManager";
 import { ModuleRegistry } from "../../core/module-registry/ModuleRegistry";
 import { ViewStore } from "../../core/stores/ViewStore";
 import { ModulesStore } from "../../core/stores/ModulesStore";
+import { NotificationStore } from "../../core/stores/NotificationStore";
 import { DeclarativePanel } from "../Declarative/DeclarativePanel";
 import { UpdateController, type UpdateState } from "../../update";
 import "./SettingsPanel.css";
@@ -55,6 +57,7 @@ export function SettingsPanel({ onClose }: SettingsPanelProps) {
   const [updateState, setUpdateState] = useState<UpdateState>(UpdateController.state);
   const [bindings, setBindings] = useState<KeyBinding[]>(() => ShortcutManager.listBindings());
   const [capturing, setCapturing] = useState<string | null>(null);
+  const [cliRunEnabled, setCliRunEnabled] = useState<boolean>(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const labels = useRef<Map<string, string>>(
@@ -71,10 +74,36 @@ export function SettingsPanel({ onClose }: SettingsPanelProps) {
 
   useEffect(() => UpdateController.subscribe(setUpdateState), []);
 
+  useEffect(() => {
+    const initCliRunEnabled = async () => {
+      try {
+        const args = await invoke<{ cliRunEnabled: boolean }>("get_cli_args");
+        setCliRunEnabled(args.cliRunEnabled);
+      } catch (err) {
+        console.error("[SettingsPanel] Failed to read CLI-run setting:", err);
+        NotificationStore.error("Failed to read CLI-run setting", String(err));
+      }
+    };
+    void initCliRunEnabled();
+  }, []);
+
   const refreshBindings = useCallback(() => setBindings(ShortcutManager.listBindings()), []);
 
   const handleTheme = useCallback((pref: ThemePreference) => { setTheme(pref); ThemeManager.set(pref); }, []);
   const handleShowHidden = useCallback((value: boolean) => { setShowHidden(value); ViewStore.setShowHidden(value); }, []);
+  const handleCliRunEnabled = useCallback(async (value: boolean) => {
+    try {
+      await invoke("set_cli_run_enabled", { enabled: value });
+      setCliRunEnabled(value);
+      NotificationStore.success(
+        value ? "CLI-run enabled" : "CLI-run disabled",
+        value ? "⚠️ Local processes can now run actions via --run" : "Restore the default, safer setting"
+      );
+    } catch (err) {
+      console.error("[SettingsPanel] Failed to save CLI-run setting:", err);
+      NotificationStore.error("Failed to save CLI-run setting", String(err));
+    }
+  }, []);
 
   // Capture the next key combo while rebinding an action.
   useEffect(() => {
@@ -209,6 +238,19 @@ export function SettingsPanel({ onClose }: SettingsPanelProps) {
                 >
                   {updateState.status === "checking" ? "Checking…" : "Check for Updates"}
                 </button>
+              </div>
+              <div className="settings-section-divider"></div>
+              <div className="settings-developer-section">
+                <h3 className="settings-developer-title">⚠️ Developer</h3>
+                <div className="settings-cli-run-warning">
+                  <strong>Enable CLI-run</strong> allows any local process to execute actions:
+                  <code>mutka --run core.file-ops.delete</code>
+                  <p>This is a security decision. Only enable if you understand and accept the risk.</p>
+                </div>
+                <div className="theme-picker" role="group" aria-label="Enable CLI-run">
+                  <button className={`theme-btn${!cliRunEnabled ? " theme-btn--active" : ""}`} onClick={() => void handleCliRunEnabled(false)} aria-pressed={!cliRunEnabled}>Disabled</button>
+                  <button className={`theme-btn${cliRunEnabled ? " theme-btn--active" : ""}`} onClick={() => void handleCliRunEnabled(true)} aria-pressed={cliRunEnabled}>Enabled</button>
+                </div>
               </div>
             </section>
           )}

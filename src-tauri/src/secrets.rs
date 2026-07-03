@@ -26,7 +26,6 @@ pub fn secret_delete(service: String, account: String) -> Result<(), String> {
         Err(e) => Err(e.to_string()),
     }
 }
-
 /// Delete EVERY credential stored under `service` (all accounts), used when a
 /// module is uninstalled so it leaves nothing behind in the Keychain. The gateway
 /// namespaces each module's secrets under service = `mutka.<id>`, but individual
@@ -69,4 +68,28 @@ pub fn secret_delete_all(service: String) -> Result<(), String> {
         let _ = service;
         Ok(())
     }
+}
+  
+// ─── CLI-run setting (stored in Keychain) ─────────────────────────────────────
+// Whether to allow --run <action> to execute. Stored in Keychain under
+// ("mutka.cli", "run-enabled"). Read on startup and passed to the frontend.
+
+pub fn cli_run_enabled_from_keychain() -> bool {
+    let entry = keyring::Entry::new("mutka.cli", "run-enabled");
+    match entry {
+        Ok(e) => match e.get_password() {
+            Ok(val) => val == "true",
+            Err(_) => false,
+        },
+        Err(_) => false,
+    }
+}
+
+#[tauri::command]
+pub fn set_cli_run_enabled(enabled: bool) -> Result<(), String> {
+    let entry = keyring::Entry::new("mutka.cli", "run-enabled").map_err(|e| e.to_string())?;
+    entry
+        .set_password(if enabled { "true" } else { "false" })
+        .map_err(|e| e.to_string())
+
 }

@@ -8,6 +8,7 @@ pub struct CliArgs {
     pub picker: bool,
     pub run: Option<String>,
     pub list_actions: bool,
+    pub cli_run_enabled: bool,
 }
 
 /// Return the CLI args parsed at launch.

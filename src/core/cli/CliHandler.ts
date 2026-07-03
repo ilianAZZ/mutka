@@ -9,6 +9,7 @@ interface CliArgs {
   picker: boolean;
   run: string | null;
   listActions: boolean;
+  cliRunEnabled: boolean;
 }
 
 /**
@@ -19,7 +20,8 @@ export async function handleCliArgs(): Promise<void> {
   let args: CliArgs;
   try {
     args = await invoke<CliArgs>("get_cli_args");
-  } catch {
+  } catch (err) {
+    console.error("[CliHandler] get_cli_args failed:", err);
     return;
   }
 
@@ -37,6 +39,11 @@ export async function handleCliArgs(): Promise<void> {
   }
 
   if (args.run) {
+    if (!args.cliRunEnabled) {
+      await invoke("cli_output", { text: "✗ --run is disabled. Enable it in Settings > General > Developer > Enable CLI-run." });
+      await invoke("cli_exit", { code: 2 });
+      return;
+    }
     await ModuleRegistry.executeAction(args.run);
     await invoke("cli_output", { text: `✓ ran ${args.run}` });
     await invoke("cli_exit", { code: 0 });
@@ -51,8 +58,17 @@ export async function handleCliArgs(): Promise<void> {
 /**
  * Listen for CLI args forwarded from a second instance (single-instance plugin).
  * The second instance's argv arrives as a string[] via the `cli:forwarded-args` event.
+ * Reads cliRunEnabled from the CliArgs captured at startup.
  */
-export function listenForForwardedArgs(): void {
+export async function listenForForwardedArgs(): Promise<void> {
+  let cliRunEnabled = false;
+  try {
+    const args = await invoke<CliArgs>("get_cli_args");
+    cliRunEnabled = args.cliRunEnabled;
+  } catch (err) {
+    console.warn("[CliHandler] listenForForwardedArgs: failed to read cli-run setting, defaulting to disabled:", err);
+  }
+
   listen<string[]>("cli:forwarded-args", (event) => {
     const argv = event.payload;
     // Simple parsing: look for known flags in the forwarded argv.
@@ -65,7 +81,10 @@ export function listenForForwardedArgs(): void {
     }
 
     if (runIdx !== -1 && argv[runIdx + 1]) {
-      ModuleRegistry.executeAction(argv[runIdx + 1]);
+      // Only execute if CLI-run is explicitly enabled in settings — a forwarded
+      // --run from any local process must not drive actions on the running window
+      // by default (Keychain-backed, not easily exploitable via command-line flags).
+      if (cliRunEnabled) ModuleRegistry.executeAction(argv[runIdx + 1]);
       return;
     }
 
