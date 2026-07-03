@@ -19,8 +19,9 @@ use app::cli::{cli_exit, cli_output, get_cli_args, CliArgs};
 use app::info::get_app_version;
 use fs::clipboard::{clipboard_read_files, clipboard_write_files};
 use fs::ops::{
-    cloud_status, copy_files, create_dir_cmd, create_file, delete_item, get_home_dir, move_files,
-    open_item, open_url, read_dir, read_file_base64, rename_item, write_temp_file,
+    cloud_status, copy_files, create_dir_cmd, create_file, delete_item, get_home_dir,
+    move_files, move_to_trash, open_item, open_url, read_dir, read_file_base64, rename_item,
+    write_temp_file,
 };
 use macos::icons::{icons_for_types, preload_icon_cache};
 use macos::launch::{apps_for_file, open_with};
@@ -203,6 +204,7 @@ pub fn run() {
             create_dir_cmd,
             rename_item,
             delete_item,
+            move_to_trash,
             open_item,
             open_url,
             icons_for_types,

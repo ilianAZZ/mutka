@@ -52,6 +52,9 @@ export interface SandboxHostApi<TCommandId extends string = string> {
     cloudStatus(path: string): Promise<CloudStatus>;
     copyFiles(paths: string[], dest: string): Promise<void>;
     moveFiles(paths: string[], dest: string): Promise<void>;
+    /** Move an item to the OS Trash (recoverable). Prefer this over deleteItem. */
+    trashItem(path: string): Promise<void>;
+    /** Permanently delete an item (unrecoverable). Use trashItem unless the user asked to erase. */
     deleteItem(path: string): Promise<void>;
     renameItem(from: string, to: string): Promise<void>;
     createFile(path: string): Promise<void>;
@@ -244,6 +247,7 @@ export function createHostProxy(t: Transport): SandboxHostApi {
       cloudStatus:  (path) => call("fs", "cloudStatus", [path]) as Promise<CloudStatus>,
       copyFiles:    (paths, dest) => call("fs", "copyFiles", [paths, dest]) as Promise<void>,
       moveFiles:    (paths, dest) => call("fs", "moveFiles", [paths, dest]) as Promise<void>,
+      trashItem:    (path) => call("fs", "trashItem", [path]) as Promise<void>,
       deleteItem:   (path) => call("fs", "deleteItem", [path]) as Promise<void>,
       renameItem:   (from, to) => call("fs", "renameItem", [from, to]) as Promise<void>,
       createFile:   (path) => call("fs", "createFile", [path]) as Promise<void>,

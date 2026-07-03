@@ -61,7 +61,7 @@ unreachable*, since the worker has no `invoke`.
 | `fs.readDir`, `fs.openItem`                                                       | `fs:read`         | FileSystemRegistry (local **or** provider) |
 | `fs.readBytes`                                                                    | `fs:read`         | Rust `read_file_base64` → `Uint8Array`     |
 | `fs.cloudStatus`                                                                  | `fs:read`         | Rust `cloud_status` (cloud-only vs local)  |
-| `fs.copyFiles` / `moveFiles` / `deleteItem` / `renameItem` / `createFile` / `createFolder` | `fs:write` | FileSystemRegistry                  |
+| `fs.copyFiles` / `moveFiles` / `trashItem` / `deleteItem` / `renameItem` / `createFile` / `createFolder` | `fs:write` | FileSystemRegistry (`trashItem` = recoverable OS Trash; `deleteItem` = permanent) |
 | `board.readFiles`                                                                 | `clipboard:read`  | Rust `clipboard_read_files`                |
 | `board.writeFiles`                                                                | `clipboard:write` | Rust `clipboard_write_files`               |
 
