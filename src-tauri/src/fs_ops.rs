@@ -3,8 +3,59 @@
 // delete, open). All stateless — state lives in the frontend.
 
 use std::fs;
+use std::path::{Path, PathBuf};
 use std::time::UNIX_EPOCH;
 use serde::{Deserialize, Serialize};
+
+// ─── Reserved directory guard ────────────────────────────────────────────────
+// ~/.mutka holds the app's private state: installed community modules
+// (~/.mutka/modules/<id>/index.js) and config.json. A community module is granted
+// arbitrary-path `fs:write`; without this guard it could drop a NEW module there
+// that auto-loads on the next launch with any permissions it self-declares —
+// never passing through the install-review dialog — or overwrite another module's
+// code / the config. So the generic mutation commands below refuse any target that
+// resolves inside ~/.mutka. The sanctioned writers (install_module /
+// uninstall_module / write_module_config in modules.rs) are separate commands and
+// stay the only way that directory is written.
+
+const RESERVED_ERR: &str =
+    "Access denied: ~/.mutka is managed by Mutka and cannot be modified here.";
+
+fn mutka_reserved_dir() -> Option<PathBuf> {
+    std::env::var("HOME").ok().map(|h| PathBuf::from(h).join(".mutka"))
+}
+
+/// Canonical path of the deepest EXISTING ancestor of `p` (p itself if it exists).
+/// Canonicalizing resolves symlinks and collapses `..`, so a not-yet-created target
+/// (create/rename) and traversal tricks are both judged by a real, resolved path.
+fn nearest_existing_canonical(p: &Path) -> Option<PathBuf> {
+    let mut cur = Some(p);
+    while let Some(c) = cur {
+        if let Ok(canon) = fs::canonicalize(c) {
+            return Some(canon);
+        }
+        cur = c.parent();
+    }
+    None
+}
+
+/// True if `path` resolves inside `reserved` (already canonicalized).
+fn is_reserved_target(path: &str, reserved: &Path) -> bool {
+    nearest_existing_canonical(Path::new(path))
+        .map(|c| c.starts_with(reserved))
+        .unwrap_or(false)
+}
+
+/// Err if a mutating op's target is inside ~/.mutka; Ok otherwise. No HOME or a
+/// not-yet-created ~/.mutka → nothing to protect → Ok.
+fn reject_reserved(path: &str) -> Result<(), String> {
+    let Some(reserved) = mutka_reserved_dir() else { return Ok(()) };
+    let Ok(reserved) = fs::canonicalize(&reserved) else { return Ok(()) };
+    if is_reserved_target(path, &reserved) {
+        return Err(RESERVED_ERR.into());
+    }
+    Ok(())
+}
 
 // camelCase so TypeScript receives isDir, not is_dir
 #[derive(Serialize, Deserialize, Clone)]
@@ -171,6 +222,7 @@ fn make_unique_dest_path(dest_dir: &str, file_name: &str) -> String {
 }
 
 fn copy_files_blocking(paths: Vec<String>, dest: String) -> Result<(), String> {
+    reject_reserved(&dest)?;
     for src in &paths {
         let src_path = std::path::Path::new(src);
         let file_name = src_path
@@ -212,6 +264,7 @@ pub async fn move_files(paths: Vec<String>, dest: String) -> Result<(), String> 
 }
 
 fn move_files_blocking(paths: Vec<String>, dest: String) -> Result<(), String> {
+    reject_reserved(&dest)?;
     for src in &paths {
         let file_name = std::path::Path::new(src)
             .file_name()
@@ -225,18 +278,23 @@ fn move_files_blocking(paths: Vec<String>, dest: String) -> Result<(), String> {
 
 #[tauri::command]
 pub fn create_file(path: String) -> Result<(), String> {
+    reject_reserved(&path)?;
     fs::File::create(&path).map_err(|e| e.to_string())?;
     Ok(())
 }
 
 #[tauri::command]
 pub fn create_dir_cmd(path: String) -> Result<(), String> {
+    reject_reserved(&path)?;
     fs::create_dir_all(&path).map_err(|e| e.to_string())?;
     Ok(())
 }
 
 #[tauri::command]
 pub fn rename_item(from: String, to: String) -> Result<(), String> {
+    // Guard both ends: neither rename a reserved item out, nor clobber into ~/.mutka.
+    reject_reserved(&from)?;
+    reject_reserved(&to)?;
     fs::rename(&from, &to).map_err(|e| e.to_string())?;
     Ok(())
 }
@@ -250,6 +308,7 @@ pub async fn delete_item(path: String) -> Result<(), String> {
 }
 
 fn delete_item_blocking(path: String) -> Result<(), String> {
+    reject_reserved(&path)?;
     let meta = fs::metadata(&path).map_err(|e| e.to_string())?;
     if meta.is_dir() {
         fs::remove_dir_all(&path).map_err(|e| e.to_string())?;
@@ -387,6 +446,46 @@ pub fn write_temp_file(filename: String, content_base64: String) -> Result<Strin
     let dest = staging.join(safe_name);
     fs::write(&dest, bytes).map_err(|e| e.to_string())?;
     Ok(dest.to_string_lossy().to_string())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{is_reserved_target, nearest_existing_canonical};
+    use std::fs;
+    use std::path::{Path, PathBuf};
+
+    // A unique on-disk "reserved" dir (with a `modules` subdir), canonicalized.
+    fn tmp_reserved(tag: &str) -> PathBuf {
+        let dir = std::env::temp_dir().join(format!("mutka_reserved_{}_{}", std::process::id(), tag));
+        fs::create_dir_all(dir.join("modules")).unwrap();
+        fs::canonicalize(&dir).unwrap()
+    }
+
+    #[test]
+    fn rejects_targets_inside_reserved() {
+        let reserved = tmp_reserved("inside");
+        // A not-yet-created module dir + file — judged by its nearest existing ancestor.
+        assert!(is_reserved_target(&format!("{}/modules/evil/index.js", reserved.display()), &reserved));
+        // The reserved root itself.
+        assert!(is_reserved_target(&reserved.display().to_string(), &reserved));
+        // A `..` traversal that resolves back inside must still be caught.
+        assert!(is_reserved_target(&format!("{}/modules/../config.json", reserved.display()), &reserved));
+        let _ = fs::remove_dir_all(&reserved);
+    }
+
+    #[test]
+    fn allows_targets_outside_reserved() {
+        let reserved = tmp_reserved("outside");
+        // A plain path elsewhere.
+        assert!(!is_reserved_target(&std::env::temp_dir().join("x.txt").display().to_string(), &reserved));
+        // A sibling sharing the string prefix must NOT match (component-wise, not string prefix).
+        assert!(!is_reserved_target(&format!("{}-evil/x", reserved.display()), &reserved));
+        // A path with no existing ancestor under reserved.
+        assert!(!nearest_existing_canonical(Path::new("/definitely/not/here/xyz"))
+            .map(|c| c.starts_with(&reserved))
+            .unwrap_or(false));
+        let _ = fs::remove_dir_all(&reserved);
+    }
 }
 
 /// Remove files in the staging dir older than 1 hour (a dropped file is consumed

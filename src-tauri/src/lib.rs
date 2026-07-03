@@ -38,7 +38,7 @@ use modules::{
     write_module_config,
 };
 use preview::{preview_update, quick_look};
-use secrets::{cli_run_enabled_from_keychain, secret_delete, secret_get, secret_set, set_cli_run_enabled};
+use secrets::{cli_run_enabled_from_keychain, secret_delete, secret_delete_all, secret_get, secret_set, set_cli_run_enabled};
 
 /// Parse CLI matches into a typed struct for the frontend.
 fn parse_cli_args(matches: &tauri_plugin_cli::Matches) -> CliArgs {

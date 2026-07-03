@@ -135,7 +135,9 @@ export function createCapabilityTable(): CapabilityTable {
   return {
     fs: {
       readDir:      { permission: "fs:read",  run: ([p]) => FileSystemRegistry.readDir(p as string) },
-      openItem:     { permission: "fs:read",  run: ([p]) => FileSystemRegistry.openItem(p as string) },
+      // Opening an item runs `open <path>` — it can LAUNCH an app/executable, not
+      // just read bytes, so it needs the dedicated `launch` permission (not fs:read).
+      openItem:     { permission: "launch",   run: ([p]) => FileSystemRegistry.openItem(p as string) },
       readBytes:    { permission: "fs:read",  run: async ([p]) => base64ToBytes(await invoke<string>("read_file_base64", { path: p })) },
       cloudStatus:  { permission: "fs:read",  run: ([p]) => invoke("cloud_status", { path: p }) },
       deleteItem:   { permission: "fs:write", run: ([p]) => FileSystemRegistry.deleteItem(p as string) },
@@ -264,9 +266,11 @@ export function createCapabilityTable(): CapabilityTable {
       quickLook:   { permission: "fs:read", run: ([p]) => invoke("quick_look", { path: p }) },
       // Refresh the live Quick Look panel to a new path (no-op unless it is open).
       previewUpdate: { permission: "fs:read", run: ([p]) => invoke("preview_update", { path: p }) },
-      // Launch Services "Open With": list apps for a file, open a file with one.
+      // Launch Services "Open With": listing candidate apps only inspects the file
+      // (fs:read); actually opening it launches the chosen app, so `openWith` needs
+      // `launch` — the same execute-an-app boundary as `openItem`.
       appsForFile: { permission: "fs:read", run: ([p]) => invoke("apps_for_file", { path: p }) },
-      openWith:    { permission: "fs:read", run: ([p, app]) => invoke("open_with", { path: p, appPath: app }) },
+      openWith:    { permission: "launch",  run: ([p, app]) => invoke("open_with", { path: p, appPath: app }) },
       // Native OS file drag-out (drop on Finder/other apps moves the real files).
       startDrag:   { permission: "fs:read", run: ([paths, icon]) => DragService.start(paths as string[], icon as string | undefined) },
     },

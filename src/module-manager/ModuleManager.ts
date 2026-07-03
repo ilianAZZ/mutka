@@ -135,11 +135,30 @@ class ModuleManagerClass {
     if (!mod || mod.source !== "community") return;
     if (mod.status === "active") ModuleRegistry.unregister(id);
     await invoke("uninstall_module", { id });
+    await this.purgeModuleData(id);
     delete this.config.installed[id];
     this.config.disabled = this.config.disabled.filter((d) => d !== id);
     await saveConfig(this.config);
     this.modules.delete(id);
     this.emit();
+  }
+
+  /**
+   * Leave nothing behind when a module is removed: wipe its Keychain secrets and
+   * its persisted config/cache. Best-effort — a failure here must not block the
+   * uninstall. The namespaces MUST match the gateway's (`capabilities.ts`):
+   * secrets → service `mutka.<id>`, config → localStorage `mutka.modcfg.<id>:*`.
+   */
+  private async purgeModuleData(id: string): Promise<void> {
+    try {
+      await invoke("secret_delete_all", { service: `mutka.${id}` });
+    } catch (err) {
+      console.warn(`[modules] could not purge secrets for ${id}:`, err);
+    }
+    const prefix = `mutka.modcfg.${id}:`;
+    for (const key of Object.keys(localStorage)) {
+      if (key.startsWith(prefix)) localStorage.removeItem(key);
+    }
   }
 
   // ── Internals ────────────────────────────────────────────────────────────────

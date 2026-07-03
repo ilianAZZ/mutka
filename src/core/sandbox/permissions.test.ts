@@ -12,6 +12,7 @@ vi.mock("@tauri-apps/api/core", () => ({ invoke: (cmd: string, args?: unknown) =
 vi.mock("@crabnebula/tauri-plugin-drag", () => ({ startDrag: vi.fn() }));
 
 import { dispatchCapability } from "./gateway";
+import { PermissionError } from "./PermissionError";
 import { ModulesStore } from "../stores/ModulesStore";
 import type { SandboxManifest } from "./protocol";
 import type { ModulePermission } from "../module-registry/module-registry.types";
@@ -52,7 +53,7 @@ beforeEach(() => {
 describe("fs permissions", () => {
   it("denies fs.readDir without fs:read", async () => {
     await expect(dispatchCapability(manifest([]), "fs", "readDir", ["/tmp"])).rejects.toThrow(
-      /Permission denied/
+      PermissionError
     );
     expect(invoke).not.toHaveBeenCalled();
   });
@@ -65,7 +66,7 @@ describe("fs permissions", () => {
   it("denies fs.deleteItem without fs:write (even with fs:read)", async () => {
     await expect(
       dispatchCapability(manifest(["fs:read"]), "fs", "deleteItem", ["/tmp/x"])
-    ).rejects.toThrow(/Permission denied/);
+    ).rejects.toThrow(PermissionError);
     expect(invoke).not.toHaveBeenCalled();
   });
 
@@ -75,12 +76,39 @@ describe("fs permissions", () => {
   });
 });
 
+// ─── Launching apps is gated by `launch`, separate from fs:read ───────────────
+describe("launch permission", () => {
+  it("denies fs.openItem with only fs:read (opening can launch an app)", async () => {
+    await expect(
+      dispatchCapability(manifest(["fs:read"]), "fs", "openItem", ["/tmp/x"])
+    ).rejects.toThrow(PermissionError);
+    expect(invoke).not.toHaveBeenCalled();
+  });
+
+  it("allows fs.openItem with launch", async () => {
+    await dispatchCapability(manifest(["launch"]), "fs", "openItem", ["/tmp/x"]);
+    expect(invoke).toHaveBeenCalledWith("open_item", expect.objectContaining({ path: "/tmp/x" }));
+  });
+
+  it("denies sys.openWith without launch (even with fs:read)", async () => {
+    await expect(
+      dispatchCapability(manifest(["fs:read"]), "sys", "openWith", ["/tmp/x", "/Applications/A.app"])
+    ).rejects.toThrow(PermissionError);
+    expect(invoke).not.toHaveBeenCalled();
+  });
+
+  it("still lets sys.appsForFile run with fs:read (listing apps only inspects the file)", async () => {
+    await dispatchCapability(manifest(["fs:read"]), "sys", "appsForFile", ["/tmp/x"]);
+    expect(invoke).toHaveBeenCalledWith("apps_for_file", expect.objectContaining({ path: "/tmp/x" }));
+  });
+});
+
 // ─── Network is gated by network:public / network:local, with tier flags ──────
 describe("network permissions", () => {
   it("denies net.request without any network permission", async () => {
     await expect(
       dispatchCapability(manifest([]), "net", "request", [{ url: "https://example.com" }])
-    ).rejects.toThrow(/Permission denied/);
+    ).rejects.toThrow(PermissionError);
     expect(invoke).not.toHaveBeenCalled();
   });
 
@@ -111,7 +139,7 @@ describe("dialog.pickFile permission", () => {
   it("denies dialog.pickFile without the dialog permission", async () => {
     await expect(
       dispatchCapability(manifest([]), "dialog", "pickFile", [{ fileNames: ["index.js"] }])
-    ).rejects.toThrow(/Permission denied/);
+    ).rejects.toThrow(PermissionError);
   });
 
   it("allows it with the dialog permission (resolves via the AppBridge stub)", async () => {
@@ -126,7 +154,7 @@ describe("modules.install permission", () => {
   it("denies modules.install without discovery", async () => {
     await expect(
       dispatchCapability(manifest([]), "modules", "install", ["export default {}"])
-    ).rejects.toThrow(/Permission denied/);
+    ).rejects.toThrow(PermissionError);
   });
 
   it("allows it with discovery and queues the source for the review dialog", async () => {
@@ -140,7 +168,7 @@ describe("config namespacing", () => {
   it("denies config.set without storage", async () => {
     await expect(
       dispatchCapability(manifest([]), "config", "set", ["k", "v"])
-    ).rejects.toThrow(/Permission denied/);
+    ).rejects.toThrow(PermissionError);
   });
 
   it("isolates two modules whose id+key would collide under a '.' delimiter", async () => {

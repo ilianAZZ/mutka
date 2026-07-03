@@ -18,7 +18,7 @@ export default defineModule({
   name: "Open With",
   version: "1.0.0",
   description: "Open the selected file with a chosen application, like Finder's \"Open With\".",
-  permissions: ["fs:read", "dialog"], // appsForFile/openWith need fs:read, the picker needs dialog
+  permissions: ["fs:read", "dialog", "launch"], // appsForFile needs fs:read, openWith needs launch, the picker needs dialog
   commands: [
     {
       id: "core.open-with.choose",

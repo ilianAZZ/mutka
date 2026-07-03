@@ -188,7 +188,7 @@ mutka/
 │   │   ├── settings.ts          ← open settings (⌘,) → toggles SettingsStore
 │   │   ├── drop-import.ts       ← import files dropped from Finder (temp file → copy)
 │   │   ├── auto-refresh.ts      ← re-read the list on "directory:changed" (file watch)
-│   │   ├── telemetry.ts         ← times folder opens (data vs render) + reports anonymous usage to PostHog (network:public, storage)
+│   │   ├── telemetry.ts         ← times folder opens (data vs render) + reports anonymous usage to PostHog after opt-in (declarative consent modal); Settings → Telemetry toggle turns it on/off (network:public, storage, ui)
 │   │   ├── github-discovery.ts  ← module-discovery source for GitHub, shipped AS a module
 │   │   └── reveal.ts            ← example: open with system default app
 │   │
@@ -320,7 +320,8 @@ The same format runs in two interchangeable runtimes, differing only in transpor
 
 | Capability                                                                       | Required permission | Backed by                                           |
 | -------------------------------------------------------------------------------- | ------------------- | --------------------------------------------------- |
-| `fs.readDir`, `fs.openItem`                                                      | `fs:read`           | Rust `read_dir` / `open_item`                       |
+| `fs.readDir`                                                                     | `fs:read`           | Rust `read_dir`                                      |
+| `fs.openItem`                                                                    | `launch`            | Rust `open_item` (`open <path>` — **can launch an app**) |
 | `fs.readBytes`                                                                   | `fs:read`           | Rust `read_file_base64` (decoded to a `Uint8Array`) |
 | `fs.cloudStatus`                                                                 | `fs:read`           | Rust `cloud_status` (`SF_DATALESS` stat flag)       |
 | `fs.copyFiles`/`moveFiles`/`deleteItem`/`renameItem`/`createFile`/`createFolder` | `fs:write`          | Rust FS commands                                    |
@@ -349,12 +350,15 @@ The same format runs in two interchangeable runtimes, differing only in transpor
 | `selection.set`                                                                  | `view`              | SelectionStore                                      |
 | `view.setSort`/`toggleSort`/`toggleHidden`/`setShowHidden`                       | `view`              | ListingStore / ViewStore                            |
 | `sys.quickLook`/`previewUpdate`                                                  | `fs:read`           | Rust Quick Look panel                              |
-| `sys.appsForFile`/`openWith`                                                     | `fs:read`           | Rust Launch Services ("Open With") — **can launch apps** |
+| `sys.appsForFile`                                                                | `fs:read`           | Rust Launch Services (lists candidate apps — inspection only) |
+| `sys.openWith`                                                                   | `launch`            | Rust Launch Services (`open -a` — **launches the chosen app**) |
 | `sys.startDrag`                                                                  | `fs:read`           | DragService (native OS file drag-out)              |
 
 `ModulePermission`: `fs:read`, `fs:write`, `fs:temp`, `clipboard:read`, `clipboard:write`,
 `navigation`, `view`, `dialog`, `network:public`, `network:local`, `storage`, `secrets`,
-`ui`, `discovery`, `shell` (`shell` is reserved — no capability uses it yet). `discovery` lets a module contribute a
+`ui`, `discovery`, `launch`, `shell` (`launch` = open a file in / run an external app,
+via `open_item`/`open_with` — split out from `fs:read` so a "read files" grant can't
+silently launch apps; `shell` is reserved — no capability uses it yet). `discovery` lets a module contribute a
 module-discovery source (`discoverySources` + `host.onDiscover`/`onFetchSource`) and probe
 fetched sources (`host.modules.probe`); GitHub discovery ships as exactly such a built-in
 module (`sandbox-builtins/github-discovery.ts`). `fs:temp` writes only to the OS temp dir,

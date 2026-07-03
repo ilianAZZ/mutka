@@ -134,11 +134,14 @@ export class LocalHost {
     );
   }
 
-  private run<A>(fn: ((arg: A) => void | Promise<void>) | undefined, arg: A | HostSnapshot | FileItem, label: string): void {
+  private async run<A>(fn: ((arg: A) => void | Promise<void>) | undefined, arg: A | HostSnapshot | FileItem, label: string): Promise<void> {
     if (!fn) return;
-    Promise.resolve(fn(arg as A)).catch((err) =>
-      console.error(`[builtin:${this.manifest.id}] ${label} failed:`, err)
-    );
+    try {
+      await fn(arg as A);
+    } catch (err) {
+      console.error(`[builtin:${this.manifest.id}] ${label} failed:`, err);
+      throw err;
+    }
   }
 
   private dispose(): void {

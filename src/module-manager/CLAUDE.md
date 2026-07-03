@@ -62,7 +62,8 @@ init()      discover all → activate enabled, probe disabled → one ManagedMod
 enable(id)  remove from config.disabled, save, descriptor.activate() → live host
 disable(id) ModuleRegistry.unregister(id) (tears the worker down), add to disabled, save
 install(r)  install_module writes ~/.mutka/modules/<id>/index.js → activate → record meta
-uninstall(id) unregister + uninstall_module removes the dir + drop from config
+uninstall(id) unregister + uninstall_module removes the dir + purge its data
+              (Keychain secrets via secret_delete_all + localStorage config) + drop from config
 ```
 
 `init()` resolves once every enabled module is registered — that's what gates
@@ -149,6 +150,12 @@ consent, not the enforcement boundary.
 
 Disk writes are confined to `~/.mutka/` by the Rust commands (`install_module`,
 `uninstall_module`, `read_module_config`, `write_module_config` in `modules.rs`).
+
+**Uninstall leaves nothing behind.** `ModuleManager.uninstall` → `purgeModuleData`
+wipes the module's Keychain secrets (`secret_delete_all` on service `mutka.<id>`)
+and its persisted config/cache (localStorage `mutka.modcfg.<id>:*`), so a removed
+module can't leave credentials or state on disk. Best-effort — it never blocks the
+uninstall.
 
 ---
 
