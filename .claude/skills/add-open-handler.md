@@ -15,9 +15,9 @@ the function that runs them inside `setup` via `host.onOpen(handlerId, fn)`.
 When the user double-clicks an item, the host picks the highest-priority handler whose
 serializable `match` clause fits the item, then runs the function the module registered
 under that handler's `handler` id. `match` is data (not a predicate) because a function
-can't cross the worker boundary — the host evaluates it.
+can't cross the worker boundary - the host evaluates it.
 
-Built-in defaults (priority 0, from `src/sandbox-builtins/navigation.ts`):
+Built-in defaults (priority 0, from `apps/desktop/src/sandbox-builtins/nav/navigation.ts`):
 
 - folder (`isDir: true`) → `host.nav.navigate(item.path)`
 - file (`isDir: false`) → `host.fs.openItem(item.path)` (macOS system open)
@@ -32,18 +32,18 @@ A module overrides these by registering a handler with a HIGHER priority.
 { isDir?: boolean; extensions?: string[] }
 ```
 
-- `{ isDir: true }` — any folder
-- `{ isDir: false }` — any file
-- `{ extensions: ["png", "jpg", "jpeg", "gif", "webp"] }` — files with these extensions
-- `{ isDir: false, extensions: ["md"] }` — combine constraints
+- `{ isDir: true }` - any folder
+- `{ isDir: false }` - any file
+- `{ extensions: ["png", "jpg", "jpeg", "gif", "webp"] }` - files with these extensions
+- `{ isDir: false, extensions: ["md"] }` - combine constraints
 
 ## Priority guide
 
 | Priority | Meaning                                                 |
 | -------- | ------------------------------------------------------- |
-| 0        | Core default — used by `core.navigation`                |
-| 1–9      | Soft override — this module prefers to handle this type |
-| 10–50    | Hard override — always handles this in-app              |
+| 0        | Core default - used by `core.navigation`                |
+| 1–9      | Soft override - this module prefers to handle this type |
+| 10–50    | Hard override - always handles this in-app              |
 | 51–100   | Reserved for user-configured overrides                  |
 
 ## Step-by-step
@@ -79,7 +79,7 @@ export default defineModule({
 
 ### Real example: the core default
 
-`src/sandbox-builtins/navigation.ts` shows the canonical pattern — two priority-0
+`src/sandbox-builtins/navigation.ts` shows the canonical pattern - two priority-0
 handlers, each registered with `host.onOpen`:
 
 ```typescript
@@ -125,4 +125,4 @@ host.onOpen("open-custom", async (item) => {
 - The declarative `openHandlers` + `host.onOpen` shape is the AUTHOR API. The
   `MutkaOpenHandler` interface in `module-registry.types.ts` (with `matches()` /
   `handle()` functions) is the internal registry shape that a runtime builds from your
-  declaration — you do not write it directly.
+  declaration - you do not write it directly.

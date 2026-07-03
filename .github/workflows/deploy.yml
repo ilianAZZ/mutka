@@ -11,15 +11,15 @@ on:
     # Only rebuild when the site (or its deploy config) changes — not on every
     # Tauri-app / docs commit. Remove this filter to deploy on every push.
     paths:
-      - "website/**"
+      - "apps/website/**"
       - "docker-compose.yml"
       - ".github/workflows/deploy.yml"
       - ".github/workflows/_discord_notif.yml"
       # TypeDoc entry points — regenerate the API reference when source changes
-      - "src/core/sandbox/defineModule.ts"
-      - "src/core/sandbox/hostProxy.ts"
-      - "src/core/module-registry/module-registry.types.ts"
-      - "src/core/types.ts"
+      - "apps/desktop/src/core/sandbox/authoring/defineModule.ts"
+      - "apps/desktop/src/core/sandbox/authoring/hostProxy.ts"
+      - "apps/desktop/src/core/module-registry/module-registry.types.ts"
+      - "apps/desktop/src/core/types.ts"
   workflow_dispatch:
 
 concurrency:
@@ -63,7 +63,7 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
       - name: Generate API reference (TypeDoc)
-        working-directory: website
+        working-directory: apps/website
         run: pnpm run docs:api
 
       - name: Set up Docker Buildx
@@ -79,8 +79,8 @@ jobs:
       - name: Build & push
         uses: docker/build-push-action@v6
         with:
-          context: ./website
-          file: ./website/Dockerfile
+          context: ./apps/website
+          file: ./apps/website/Dockerfile
           push: true
           tags: ${{ env.IMAGE }}:${{ env.DEPLOY_ENV }}
           cache-from: type=gha,scope=web

@@ -1,0 +1,27 @@
+{
+  "$schema": "https://typedoc.org/schema.json",
+  "entryPoints": [
+    "../desktop/src/core/sandbox/authoring/defineModule.ts",
+    "../desktop/src/core/sandbox/authoring/hostProxy.ts",
+    "../desktop/src/core/module-registry/module-registry.types.ts",
+    "../desktop/src/core/types.ts"
+  ],
+  "tsconfig": "../desktop/tsconfig.json",
+  "plugin": [
+    "typedoc-plugin-markdown",
+    "typedoc-plugin-frontmatter",
+    "./typedoc-fumadocs.mjs"
+  ],
+  "out": "content/docs/api",
+  "readme": "none",
+  "excludeExternals": true,
+  "excludeInternal": true,
+  "skipErrorChecking": true,
+  "entryFileName": "index",
+  "hidePageHeader": true,
+  "hideBreadcrumbs": true,
+  "useCodeBlocks": true,
+  "expandObjects": true,
+  "parametersFormat": "table",
+  "indexFormat": "table"
+}

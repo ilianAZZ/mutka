@@ -5,7 +5,7 @@
 <h1 align="center">Mutka</h1>
 
 <p align="center">
-  A community-driven, modular file explorer for macOS — built with Tauri 2, React 18 and the macOS 26 Liquid Glass design language.
+  A community-driven, modular file explorer for macOS - built with Tauri 2, React 18 and the macOS 26 Liquid Glass design language.
 </p>
 
 <p align="center">
@@ -30,9 +30,9 @@ Building a module, hit a snag, or want to share what you made? **[Join the Mutka
 
 ## What is Mutka?
 
-Mutka ships a minimal, rock-solid core and lets the **community build everything else as modules**. Even built-in features (copy/paste, file creation, navigation) are modules themselves. The core provides infrastructure only — registry, event bus, shortcut manager, and a permission-checked capability gateway — so anyone outside this repo can extend the app without touching core code.
+Mutka ships a minimal, rock-solid core and lets the **community build everything else as modules**. Even built-in features (copy/paste, file creation, navigation) are modules themselves. The core provides infrastructure only - registry, event bus, shortcut manager, and a permission-checked capability gateway - so anyone outside this repo can extend the app without touching core code.
 
-Every module — built-in or community — is the same shape: `export default defineModule({ ... })`. It imports nothing from the core and reaches the system **only** through a `host` object, where every call is checked against the permissions the module declared. Built-in modules run in-process; untrusted community modules run isolated in a Web Worker.
+Every module - built-in or community - is the same shape: `export default defineModule({ ... })`. It imports nothing from the core and reaches the system **only** through a `host` object, where every call is checked against the permissions the module declared. Built-in modules run in-process; untrusted community modules run isolated in a Web Worker.
 
 ---
 
@@ -55,20 +55,20 @@ Found a vulnerability? See [SECURITY.md](SECURITY.md) for how to report it priva
 
 ## Features
 
-- **Modular architecture** — drop a file under `src/sandbox-builtins/` (built-in) or install a module at `~/.mutka/modules/` (community); both are auto-discovered. No `App.tsx` changes needed.
-- **Sandboxed by permission** — every module declares the capabilities it uses; the gateway denies any call whose permission wasn't declared. Community modules run isolated in a Web Worker.
-- **Liquid Glass UI** — native macOS 26 vibrancy (`NSVisualEffectView`) with CSS-variable-based theming and automatic dark/light mode.
-- **Keyboard-first** — conflict-detecting shortcut registry; every command is addressable by ID.
-- **Mouse navigation** — back/forward mouse buttons handled at the Rust layer before WebView intercepts them.
-- **Async dialog API** — `host.dialog.prompt()` / `host.dialog.confirm()` return Promises; any module with the `dialog` permission can show a native-style modal.
-- **Tiny binary** — ~15 MB `.app` bundle (Tauri 2 + optimised release profile).
+- **Modular architecture** - drop a file under `apps/desktop/src/sandbox-builtins/` (built-in) or install a module at `~/.mutka/modules/` (community); both are auto-discovered. No `App.tsx` changes needed.
+- **Sandboxed by permission** - every module declares the capabilities it uses; the gateway denies any call whose permission wasn't declared. Community modules run isolated in a Web Worker.
+- **Liquid Glass UI** - native macOS 26 vibrancy (`NSVisualEffectView`) with CSS-variable-based theming and automatic dark/light mode.
+- **Keyboard-first** - conflict-detecting shortcut registry; every command is addressable by ID.
+- **Mouse navigation** - back/forward mouse buttons handled at the Rust layer before WebView intercepts them.
+- **Async dialog API** - `host.dialog.prompt()` / `host.dialog.confirm()` return Promises; any module with the `dialog` permission can show a native-style modal.
+- **Tiny binary** - ~15 MB `.app` bundle (Tauri 2 + optimised release profile).
 
 ---
 
 ## Install
 
 > macOS only. Releases are signed with a Developer ID and notarized by Apple, so
-> they open with a normal double-click — no right-click or Gatekeeper workaround.
+> they open with a normal double-click - no right-click or Gatekeeper workaround.
 
 ### One-line install (recommended)
 
@@ -129,12 +129,12 @@ npm run tauri dev        # opens app window with hot-reload
 ```
 
 > First run takes 3–5 minutes (Cargo downloads and compiles Tauri).  
-> Subsequent runs are fast — under 5 s for Rust changes, instant for TypeScript/CSS.
+> Subsequent runs are fast - under 5 s for Rust changes, instant for TypeScript/CSS.
 
 ### Production build
 
 ```bash
-npm run tauri build      # outputs a signed .app in src-tauri/target/release/bundle/
+npm run tauri build      # outputs a signed .app in apps/desktop/src-tauri/target/release/bundle/
 ```
 
 ---
@@ -143,35 +143,38 @@ npm run tauri build      # outputs a signed .app in src-tauri/target/release/bun
 
 ```text
 mutka/
-├── src/                    React + TypeScript frontend
-│   ├── core/               Infrastructure only (registry, event bus, shortcuts, sandbox)
-│   │   ├── types.ts        Foundation types shared across subsystems
-│   │   └── sandbox/        defineModule, host proxy, capability gateway, runtimes
-│   ├── sandbox-builtins/   Built-in modules, one file each (defineModule format)
-│   │   ├── navigation.ts
-│   │   ├── clipboard.ts
-│   │   ├── file-ops.ts
-│   │   └── mouse-navigation.ts
-│   ├── components/         Reusable UI components (no business logic)
-│   └── moduleLoader.ts     Auto-discovers built-in + community modules
-├── dev-modules/            Repo-local community modules for testing the worker path
-└── src-tauri/              Rust backend (thin system-API layer only)
-    ├── src/lib.rs          All Tauri commands
-    └── tauri.conf.json     Window config, bundle settings, icon paths
+├── apps/
+│   ├── desktop/            The main Tauri app
+│   │   ├── src/            React + TypeScript frontend
+│   │   │   ├── core/       Infrastructure only (registry, event bus, shortcuts, sandbox)
+│   │   │   ├── sandbox-builtins/  Built-in modules
+│   │   │   └── components/ Reusable UI components
+│   │   ├── src-tauri/      Rust backend (thin system-API layer only)
+│   │   │   ├── src/lib.rs  All Tauri commands
+│   │   │   └── tauri.conf.json Window config, bundle settings
+│   │   ├── dev-modules/    Example community modules for testing
+│   │   └── package.json
+│   ├── website/            Next.js marketing + docs site
+│   └── docs/               Reference documentation
+├── apps/module-sdk/        @mutka-explorer/module (author types)
+├── apps/create-module/     @mutka-explorer/create (scaffolder)
+└── [config files at root]
 ```
 
-Community modules are NOT in this repo — they live on the user's disk at
+Community modules are NOT in this repo - they live on the user's disk at
 `~/.mutka/modules/<id>/index.js`. See the [Writing a Module](https://mutka.app/docs/modules/writing-a-module) guide.
 
 ---
 
 ## Writing a module
 
-Create `src/sandbox-builtins/my-module.ts` (built-in) and `export default defineModule({ ... })`.
+Create `apps/desktop/src/sandbox-builtins/my-module.ts` (built-in) and `export default defineModule({ ... })`.
 A community module is byte-identical but drops the import and lives on disk.
 
 ```typescript
-import { defineModule } from "../core/sandbox/defineModule";
+// Note: for built-ins, import from the relative path
+// For community modules (which start as files), use the npm package instead:
+// import { defineModule } from "@mutka-explorer/module";
 
 export default defineModule({
   id: "author.my-module",
@@ -195,7 +198,7 @@ export default defineModule({
 });
 ```
 
-That's it — built-in modules are auto-discovered by Vite's glob import. No registration step required.
+That's it - built-in modules are auto-discovered by Vite's glob import. No registration step required.
 
 ### The `host` API (all async)
 
@@ -256,16 +259,14 @@ For the full architecture reference, see the [documentation site](https://mutka.
 
 - **Large file uploads stream nothing yet.** Files dragged from Finder are read
   fully into memory (base64) and passed through the IPC to a temp file before
-  upload — fine for normal files, but a multi-GB drop will spike memory. TODO:
+  upload - fine for normal files, but a multi-GB drop will spike memory. TODO:
   stream the bytes (chunked / a native drag-drop path that yields a real local
   path) instead of base64-in-one-shot.
 - **WebDAV** is read/write (browse, open, create, rename, delete, upload) but has
-  **no local cache** — opening a remote file re-downloads it each time. TODO: a
+  **no local cache** - opening a remote file re-downloads it each time. TODO: a
   small mtime-keyed cache with a "clear cache" action.
 - Keychain credentials need a **signed build** to persist reliably; in `tauri dev`
   macOS may re-prompt per access.
-
-See `TODO.md` for the full list.
 
 ---
 
@@ -273,12 +274,12 @@ See `TODO.md` for the full list.
 
 1. Fork → branch → PR against `main`
 2. Keep files under ~150 lines (one concern per file)
-3. No `any`. All public shapes go in `src/core/types.ts`
-4. Feature logic lives in modules (`src/sandbox-builtins/`) — never in `src/core/`
+3. No `any`. All public shapes go in `apps/desktop/src/core/types.ts`
+4. Feature logic lives in modules (`apps/desktop/src/sandbox-builtins/`) - never in `apps/desktop/src/core/`
 5. Run `npm run build` before opening a PR (TypeScript must pass clean)
 
 ---
 
 ## License
 
-MIT — see [LICENSE](LICENSE) for details.
+MIT - see [LICENSE](LICENSE) for details.
