@@ -185,7 +185,7 @@ export default function HomePage() {
       <section className="bench-stage" aria-label="Introduction">
         <header className="mx-auto mb-9 max-w-2xl text-center">
           <h1 className="mt-5 text-balance text-3xl font-semibold tracking-tight sm:text-[2.7rem] sm:leading-[1.08]">
-            A file explorer built out of{" "}
+            A free file explorer built out of{" "}
             <span
               style={{
                 background: "linear-gradient(110deg, #0a84ff, #bf5af2 55%, #ff375f)",
@@ -201,6 +201,9 @@ export default function HomePage() {
             Mutka keeps a tiny core and lets everything else (even copy-paste) snap on as modules. Create one and plug it.
           </p>
           <div className="hero-badges">
+            <Link href="/features/free-forever" className="hero-badge" style={{ ["--ac" as string]: "#ff375f" }}>
+              Free forever
+            </Link>
             <Link href="/features/modular-architecture" className="hero-badge" style={{ ["--ac" as string]: "#0a84ff" }}>
               One-file modules
             </Link>

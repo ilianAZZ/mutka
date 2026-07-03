@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <linearGradient id="flow" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ff9f0a" stop-opacity="0.3"/>
+      <stop offset="1" stop-color="#ff9f0a" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="#151008"/>
+
+  <!-- prompt bubble -->
+  <rect x="700" y="70" width="440" height="90" rx="16" fill="#ff9f0a" opacity="0.1" stroke="#ff9f0a" stroke-width="1.5"/>
+  <text x="720" y="105" font-family="-apple-system, 'SF Pro Display', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" fill="#ff9f0a" font-style="italic">"Add a word-count column</text>
+  <text x="720" y="130" font-family="-apple-system, 'SF Pro Display', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" fill="#ff9f0a" font-style="italic">for .txt files"</text>
+  <text x="1120" y="120" font-family="-apple-system, 'SF Pro Display', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="28" fill="#ff9f0a">✦</text>
+
+  <!-- arrow down -->
+  <line x1="920" y1="170" x2="920" y2="220" stroke="#ff9f0a" stroke-width="2" opacity="0.5"/>
+  <polygon points="910,218 930,218 920,232" fill="#ff9f0a" opacity="0.5"/>
+
+  <!-- generated code card -->
+  <rect x="700" y="240" width="440" height="250" rx="16" fill="#1a1408" stroke="#ff9f0a" stroke-width="1" opacity="0.8"/>
+  <rect x="700" y="240" width="440" height="34" rx="16" fill="#ff9f0a" opacity="0.08"/>
+  <circle cx="722" cy="257" r="5" fill="#ff453a"/>
+  <circle cx="740" cy="257" r="5" fill="#ff9f0a"/>
+  <circle cx="758" cy="257" r="5" fill="#30d158"/>
+  <text x="800" y="262" font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="12" fill="#8b93a1">ai.wordcount/index.js</text>
+
+  <text x="720" y="300" font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="14" fill="#bf5af2">export default</text>
+  <text x="870" y="300" font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="14" fill="#0a84ff"> defineModule</text>
+  <text x="1000" y="300" font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="14" fill="#8b93a1">({</text>
+  <text x="720" y="324" font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="14" fill="#f5f7fa">  id: </text>
+  <text x="770" y="324" font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="14" fill="#30d158">"ai.wordcount"</text>
+  <text x="720" y="348" font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="14" fill="#f5f7fa">  permissions: [</text>
+  <text x="870" y="348" font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="14" fill="#30d158">"fs:read"</text>
+  <text x="960" y="348" font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="14" fill="#f5f7fa">]</text>
+  <text x="720" y="372" font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="14" fill="#0a84ff">  setup</text>
+  <text x="780" y="372" font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="14" fill="#8b93a1">(host) { ... }</text>
+  <text x="720" y="396" font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="14" fill="#8b93a1">})</text>
+
+  <text x="720" y="468" font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="13" fill="#30d158">✓ 1 file, 0 imports, 0 build steps</text>
+
+  <text x="84" y="160" font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="18" font-weight="600" letter-spacing="3" fill="#ff9f0a">AI-BUILT MODULES</text>
+  <text x="84" y="240" font-family="-apple-system, 'SF Pro Display', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="52" font-weight="700" fill="#f5f7fa">Prompt it.</text>
+  <text x="84" y="300" font-family="-apple-system, 'SF Pro Display', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="52" font-weight="700" fill="#f5f7fa">Drop it in.</text>
+  <text x="84" y="370" font-family="-apple-system, 'SF Pro Display', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="22" fill="#8b93a1">One file, zero imports.</text>
+  <text x="84" y="400" font-family="-apple-system, 'SF Pro Display', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="22" fill="#8b93a1">The perfect shape for an LLM.</text>
+  
+  <text x="84" y="566" font-family="-apple-system, 'SF Pro Display', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="27" font-weight="700"
+        fill="#f5f7fa">mutka.app</text>
+  <text x="244" y="566" font-family="-apple-system, 'SF Pro Display', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="22"
+        fill="#8b93a1">the free file explorer made of modules</text>
+
+</svg>

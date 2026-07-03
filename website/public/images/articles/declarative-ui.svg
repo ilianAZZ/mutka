@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#0c0a14"/>
+
+  <!-- JSON side -->
+  <rect x="700" y="70" width="220" height="420" rx="14" fill="#5e5ce6" opacity="0.06" stroke="#5e5ce6" stroke-width="1"/>
+  <text x="720" y="55" font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="12" font-weight="600" fill="#5e5ce6">UINode JSON</text>
+  <text x="720" y="110" font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="13" fill="#5e5ce6">{ type: "panel"</text>
+  <text x="720" y="135" font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="13" fill="#8b93a1">  title: "Stats"</text>
+  <text x="720" y="165" font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="13" fill="#5e5ce6">  children: [</text>
+  <text x="720" y="195" font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="13" fill="#30d158">    { text }</text>
+  <text x="720" y="225" font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="13" fill="#0a84ff">    { list }</text>
+  <text x="720" y="255" font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="13" fill="#ff9f0a">    { form }</text>
+  <text x="720" y="285" font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="13" fill="#bf5af2">    { button }</text>
+  <text x="720" y="315" font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="13" fill="#5e5ce6">  ]</text>
+  <text x="720" y="340" font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="13" fill="#5e5ce6">}</text>
+
+  <!-- arrow -->
+  <line x1="930" y1="280" x2="970" y2="280" stroke="#5e5ce6" stroke-width="2" opacity="0.6"/>
+  <polygon points="968,272 984,280 968,288" fill="#5e5ce6" opacity="0.6"/>
+
+  <!-- rendered widgets side -->
+  <rect x="990" y="70" width="170" height="420" rx="14" fill="#1a1428" stroke="#5e5ce6" stroke-width="1" opacity="0.5"/>
+  <text x="1010" y="55" font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="12" font-weight="600" fill="#5e5ce6">Native render</text>
+  <rect x="1010" y="100" width="130" height="24" rx="6" fill="#30d158" opacity="0.15"/>
+  <text x="1020" y="118" font-family="-apple-system, 'SF Pro Display', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" fill="#30d158">42 files, 3.2 MB</text>
+  <rect x="1010" y="140" width="130" height="20" rx="5" fill="#0a84ff" opacity="0.12"/>
+  <text x="1020" y="155" font-family="-apple-system, 'SF Pro Display', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" fill="#0a84ff">report.pdf</text>
+  <rect x="1010" y="166" width="130" height="20" rx="5" fill="#0a84ff" opacity="0.08"/>
+  <text x="1020" y="181" font-family="-apple-system, 'SF Pro Display', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" fill="#0a84ff">cover.png</text>
+  <rect x="1010" y="200" width="130" height="60" rx="8" fill="#ff9f0a" opacity="0.1" stroke="#ff9f0a" stroke-width="1"/>
+  <text x="1020" y="222" font-family="-apple-system, 'SF Pro Display', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" fill="#ff9f0a">Server URL</text>
+  <rect x="1020" y="232" width="110" height="18" rx="4" fill="#ff9f0a" opacity="0.08"/>
+  <rect x="1010" y="280" width="130" height="34" rx="8" fill="#bf5af2" opacity="0.8"/>
+  <text x="1075" y="302" text-anchor="middle" font-family="-apple-system, 'SF Pro Display', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#fff">Connect</text>
+
+  <text x="84" y="160" font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="18" font-weight="600" letter-spacing="3" fill="#5e5ce6">DECLARATIVE UI</text>
+  <text x="84" y="240" font-family="-apple-system, 'SF Pro Display', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="52" font-weight="700" fill="#f5f7fa">UI as data.</text>
+  <text x="84" y="300" font-family="-apple-system, 'SF Pro Display', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="52" font-weight="700" fill="#f5f7fa">Rendered native.</text>
+  <text x="84" y="370" font-family="-apple-system, 'SF Pro Display', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="22" fill="#8b93a1">No React in modules.</text>
+  <text x="84" y="400" font-family="-apple-system, 'SF Pro Display', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="22" fill="#8b93a1">JSON in, Liquid Glass out.</text>
+  
+  <text x="84" y="566" font-family="-apple-system, 'SF Pro Display', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="27" font-weight="700"
+        fill="#f5f7fa">mutka.app</text>
+  <text x="244" y="566" font-family="-apple-system, 'SF Pro Display', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="22"
+        fill="#8b93a1">the free file explorer made of modules</text>
+
+</svg>

@@ -58,7 +58,11 @@ export interface HeroSection extends SectionBase {
 export interface ProseSection extends SectionBase {
   kind: "prose";
   heading?: string;
-  /** Each string is rendered as its own paragraph; inline HTML is not parsed. */
+  /**
+   * Each string is rendered as its own paragraph. Inline HTML is not parsed,
+   * but a tiny markdown subset is: `code` spans and [label](href) links —
+   * internal hrefs cross-reference other pages, external ones cite sources.
+   */
   body: string[];
   /** Render the heading as the page's single `h1` (used by lede sections). */
   lede?: boolean;
@@ -126,6 +130,51 @@ export interface CtaSection extends SectionBase {
   color?: string;
 }
 
+/** One external reference cited by an article. */
+export interface SourceRef {
+  /** Title of the referenced page/spec/paper. */
+  label: string;
+  /** Absolute external URL. */
+  href: string;
+  /** Who publishes it (MDN, IETF, Apple, …) — shown after the title. */
+  publisher?: string;
+  /** One line on why this source is relevant. */
+  note?: string;
+}
+
+/**
+ * The article's bibliography: external references rendered as a numbered
+ * list and mirrored into the `TechArticle` JSON-LD as `citation` entries.
+ */
+export interface SourcesSection extends SectionBase {
+  kind: "sources";
+  heading?: string;
+  intro?: string;
+  items: SourceRef[];
+}
+
+/** One product column in a comparison table. */
+export interface CompareColumn {
+  name: string;
+  tagline?: string;
+  href?: string;
+  /** Marks the column visually as "this product" (Mutka). */
+  highlight?: boolean;
+}
+
+/**
+ * A feature-comparison table. `values` holds one cell per column:
+ * `true` → ✓, `false` → ✗, a string → rendered as-is (e.g. "Partial").
+ */
+export interface CompareSection extends SectionBase {
+  kind: "compare";
+  heading?: string;
+  intro?: string;
+  columns: CompareColumn[];
+  rows: { label: string; values: (boolean | string)[]; note?: string }[];
+  footnote?: string;
+}
+
 export type Section =
   | HeroSection
   | ProseSection
@@ -135,7 +184,9 @@ export type Section =
   | CodeSection
   | FaqSection
   | CalloutSection
-  | CtaSection;
+  | CtaSection
+  | SourcesSection
+  | CompareSection;
 
 // ---- The article -----------------------------------------------------------
 
@@ -156,6 +207,8 @@ export interface FeatureArticle {
   accent: string;
   /** Short glyph/badge shown on the hub card. */
   badge: string;
+  /** Extra SEO keywords merged into the page metadata. */
+  keywords?: string[];
   /** ISO date the article was first published (for `Article` JSON-LD). */
   datePublished: string;
   /** ISO date the article was last updated. */

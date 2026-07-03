@@ -7,9 +7,9 @@ import { SITE_URL } from "@/lib/site";
 // The features hub: a single, crawlable index linking every feature article.
 // Each card carries the article's accent, glyph and one-line hook.
 
-const TITLE = "Features — what makes Mutka different";
+const TITLE = "Articles — what makes Mutka different";
 const DESCRIPTION =
-  "Explore Mutka's key ideas: a modular architecture where every feature is a module, a permission sandbox that keeps you safe, a live extension manager, and modules built by AI.";
+  "Explore Mutka's key ideas: a modular architecture where every feature is a module, a permission sandbox that keeps you safe, a live extension manager, modules built by AI, why it's free forever, and how it compares to the alternatives.";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -88,7 +88,7 @@ export default function FeaturesHub() {
           <span aria-hidden="true">·</span>
           <span>~4&nbsp;min reads</span>
           <span aria-hidden="true">·</span>
-          <span>Updated June 2026</span>
+          <span>Updated July 2026</span>
         </div>
       </header>
 
