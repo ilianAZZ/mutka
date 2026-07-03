@@ -68,6 +68,7 @@ pub fn secret_delete_all(service: String) -> Result<(), String> {
         let _ = service;
         Ok(())
     }
+}
   
 // ─── CLI-run setting (stored in Keychain) ─────────────────────────────────────
 // Whether to allow --run <action> to execute. Stored in Keychain under
