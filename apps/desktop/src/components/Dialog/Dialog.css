@@ -126,6 +126,19 @@
   object-fit: contain;
 }
 
+/* Shown while a row's native icon is still rendering, so the dialog can open
+   instantly and fill icons in live without the layout shifting. */
+.dialog-choice-icon--placeholder {
+  border-radius: 5px;
+  background: var(--glass-subtle);
+  animation: dialog-choice-icon-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes dialog-choice-icon-pulse {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 0.85; }
+}
+
 .dialog-choice-text {
   display: flex;
   flex-direction: column;

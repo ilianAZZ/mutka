@@ -2,6 +2,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import "./Dialog.css";
 import type { DialogPromptOptions, DialogConfirmOptions, DialogChooseOptions } from "../../core/types";
 import { safeImageSrc } from "../../module-manager/imageSrc";
+import { FileIconRegistry } from "../../core/file-icons/FileIconRegistry";
+import { EventBus } from "../../core/event-bus/EventBus";
+import { Events } from "../../core/event-bus/events";
 
 interface PromptDialogState {
   type: "prompt";
@@ -40,6 +43,20 @@ export function Dialog({ state, onClose }: Props) {
       inputRef.current?.select();
     }
   }, [state.type]);
+
+  // Native icons for `choose` rows that declare an iconPath (e.g. "Open With…"):
+  // kick off one off-main-thread render batch and re-render as it settles, so the
+  // dialog shows instantly with placeholders and the icons fill in live.
+  const [iconVersion, setIconVersion] = useState(0);
+  const iconPathsKey = state.type === "choose"
+    ? state.options.options.map((o) => o.iconPath).filter((p): p is string => !!p).join("\n")
+    : "";
+  useEffect(() => {
+    const paths = iconPathsKey ? iconPathsKey.split("\n") : [];
+    if (paths.length > 0) void FileIconRegistry.prefetchPaths(paths);
+    const unsub = EventBus.on(Events.Icons.settled, () => setIconVersion((v) => v + 1));
+    return () => unsub();
+  }, [iconPathsKey]);
 
   const confirm = useCallback(() => {
     if (state.type === "prompt") {
@@ -99,19 +116,26 @@ export function Dialog({ state, onClose }: Props) {
         )}
         {state.type === "choose" && (
           <ul className="dialog-choices">
-            {state.options.options.map((opt) => (
+            {state.options.options.map((opt) => {
+              void iconVersion; // re-resolve path icons as the render batch settles
+              const src = safeImageSrc(opt.icon)
+                || (opt.iconPath ? FileIconRegistry.resolvePathSync(opt.iconPath) ?? "" : "");
+              return (
               <li key={opt.value}>
                 <button className="dialog-choice" onClick={() => choose(opt.value)}>
-                  {safeImageSrc(opt.icon) && (
-                    <img className="dialog-choice-icon" src={safeImageSrc(opt.icon)} alt="" draggable={false} />
-                  )}
+                  {src ? (
+                    <img className="dialog-choice-icon" src={src} alt="" draggable={false} />
+                  ) : opt.iconPath ? (
+                    <span className="dialog-choice-icon dialog-choice-icon--placeholder" aria-hidden="true" />
+                  ) : null}
                   <span className="dialog-choice-text">
                     <span className="dialog-choice-label">{opt.label}</span>
                     {opt.detail && <span className="dialog-choice-detail">{opt.detail}</span>}
                   </span>
                 </button>
               </li>
-            ))}
+              );
+            })}
           </ul>
         )}
         <div className="dialog-buttons">

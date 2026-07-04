@@ -4,12 +4,16 @@ import { defineModule } from "../../core/sandbox/authoring/defineModule";
 // file. The whole decision (list apps → show picker → launch choice) lives here;
 // the core only provides the Launch Services bridge (sys.appsForFile/openWith)
 // and the generic choose-dialog. Written in the same format as a community module.
+//
+// appsForFile returns just the app names/paths (no icons), so the picker opens
+// instantly. Each row carries `iconPath` (the app bundle path); the host resolves
+// its native icon through the icon system and fills it in live, with a placeholder
+// until then.
 
 /** Shape of each entry returned by host.sys.appsForFile (mirrors core AppInfo). */
 interface AppEntry {
   name: string;
   path: string;
-  icon: string;
   isDefault: boolean;
 }
 
@@ -48,7 +52,7 @@ export default defineModule({
           label: app.isDefault ? `${app.name} (default)` : app.name,
           value: app.path,
           detail: app.path,
-          icon: app.icon || undefined,
+          iconPath: app.path,
         })),
       })) as string | null;
 

@@ -200,14 +200,6 @@ unsafe fn native_icon_data_uri(extension: Option<&str>, is_dir: bool, path: Opti
     Ok(format!("data:image/png;base64,{}", b64))
 }
 
-/// The native icon for a SPECIFIC path (e.g. an .app bundle) as a base64 PNG
-/// data-URI. Reused by the "Open With" picker for application icons. Returns None
-/// on failure; only meaningful on macOS.
-#[cfg(target_os = "macos")]
-pub(crate) fn path_icon_data_uri(path: &str) -> Option<String> {
-    unsafe { native_icon_data_uri(None, false, Some(path)).ok() }
-}
-
 /// One icon to render: a file type (extension, or the generic folder icon when
 /// is_dir) or a specific path (a bundle / custom-icon folder).
 #[derive(serde::Deserialize)]
