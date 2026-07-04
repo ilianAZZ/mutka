@@ -57,8 +57,14 @@ on:
     tags:
       - "v*"
 
+# contents:write — upload assets, delete the stale release branch, un-draft the
+# release (create the tag). pull-requests:write — the publish job closes the
+# phantom release-please PR from the deferred-tag race and leaves a comment
+# (`gh pr close --comment` → addComment); without it that step 403s and the
+# phantom PR (a bogus major bump) is left open.
 permissions:
   contents: write
+  pull-requests: write
 
 jobs:
   setup:
