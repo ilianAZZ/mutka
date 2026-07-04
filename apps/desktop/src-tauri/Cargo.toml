@@ -43,7 +43,11 @@ keyring = "2"
 base64 = "0.22"
 # Parse + classify request URLs for the network:public / network:local tiers
 # (public domain + https vs. IP/localhost). See classify_host in http.rs.
+# Also parses the file:// / mutka:// URLs from RunEvent::Opened (app/open_urls.rs).
 url = "2"
+# Percent-decode the path in a mutka:// deep link (spaces, escaped bytes) so the
+# folder handler navigates to the real path. Already in the tree via `url`.
+percent-encoding = "2"
 # Native OS drag-out (NSDraggingSession with file URLs) so rows dragged to Finder
 # or another app carry the real files, not just their text paths.
 tauri-plugin-drag = "2"

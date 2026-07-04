@@ -52,7 +52,42 @@ export async function handleCliArgs(): Promise<void> {
 
   if (args.path) {
     EventBus.emit(Events.Cli.navigate, { path: args.path });
+    return;
   }
+
+  // A folder opened via Launch Services / mutka:// can arrive before the webview
+  // registers its listener, so drain the buffer once here at startup too.
+  await drainPendingOpen();
+}
+
+/**
+ * Navigate to any folder opened via Launch Services (Mutka set as the folder
+ * handler) or a mutka:// deep link. Draining empties the Rust-side buffer
+ * atomically, so it is safe to call from both the startup path and the event.
+ */
+async function drainPendingOpen(): Promise<void> {
+  let paths: string[];
+  try {
+    paths = await invoke<string[]>("take_pending_open");
+  } catch (err) {
+    console.error("[CliHandler] take_pending_open failed:", err);
+    return;
+  }
+  // Last wins: opening several folders at once lands on the most recent.
+  const path = paths.at(-1);
+  if (path) {
+    EventBus.emit(Events.Cli.navigate, { path });
+  }
+}
+
+/**
+ * Listen for folders opened while Mutka is already running. Rust emits a bare
+ * `open:paths` ping; the actual paths are pulled with `take_pending_open`.
+ */
+export async function listenForOpenedPaths(): Promise<void> {
+  await listen("open:paths", () => {
+    void drainPendingOpen();
+  });
 }
 
 /**
