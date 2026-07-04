@@ -52,11 +52,16 @@ pub struct AppInfo {
 
 /// Applications that can open `path`, the way Finder's "Open With…" submenu lists
 /// them. The default app is flagged and sorted first.
+///
+/// `async` so Tauri runs it on a worker thread — listing the candidate apps and
+/// resolving their icons must never block the main thread (that freeze was the
+/// "Open With…" modal taking seconds to appear). The AppKit work runs inside an
+/// autoreleasepool because we are off the main thread (no run-loop pool to drain).
 #[tauri::command]
-pub fn apps_for_file(path: String) -> Result<Vec<AppInfo>, String> {
+pub async fn apps_for_file(path: String) -> Result<Vec<AppInfo>, String> {
     #[cfg(target_os = "macos")]
-    unsafe {
-        return native_apps_for_file(&path);
+    {
+        objc::rc::autoreleasepool(|| unsafe { native_apps_for_file(&path) })
     }
     #[cfg(not(target_os = "macos"))]
     {
