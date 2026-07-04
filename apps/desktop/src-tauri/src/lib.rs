@@ -17,6 +17,7 @@ mod net;
 
 use app::cli::{cli_exit, cli_output, get_cli_args, CliArgs};
 use app::info::get_app_version;
+use app::open_urls::{take_pending_open, PendingOpen};
 use fs::clipboard::{clipboard_read_files, clipboard_write_files};
 use fs::ops::{
     cloud_status, copy_files, create_dir_cmd, create_file, delete_item, get_home_dir,
@@ -165,6 +166,9 @@ pub fn run() {
             // registry lives in JS) then exit — keep the window hidden so no GUI flashes.
             let headless = cli_args.list_actions || cli_args.run.is_some();
             app.manage(cli_args);
+            // Buffer for folders opened via Launch Services / mutka:// before the
+            // webview is ready to receive them (see app/open_urls.rs).
+            app.manage(PendingOpen::default());
 
             let window = app.get_webview_window("main").unwrap();
             if headless {
@@ -235,7 +239,20 @@ pub fn run() {
             get_cli_args,
             cli_output,
             cli_exit,
+            take_pending_open,
         ])
-        .run(tauri::generate_context!())
-        .expect("error while running Mutka");
+        .build(tauri::generate_context!())
+        .expect("error while building Mutka")
+        .run(|app_handle, event| {
+            // macOS delivers "open these folders/URLs" as RunEvent::Opened — the
+            // user opened a folder Mutka handles, or followed a mutka:// link.
+            #[cfg(target_os = "macos")]
+            if let tauri::RunEvent::Opened { urls } = event {
+                app::open_urls::handle_opened(app_handle, urls);
+            }
+            #[cfg(not(target_os = "macos"))]
+            {
+                let _ = (app_handle, &event);
+            }
+        });
 }

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Declare Mutka as a viewer for folders. Rank "Alternate" so Mutka never
+	     silently outranks Finder: the user opts in explicitly (Get Info > Open
+	     With > Change All, or `duti -s app.mutka public.folder all`). Once opted
+	     in, "open folder" operations route to Mutka — double-click, Dock,
+	     Spotlight, `open <dir>`, and many apps' "Open Containing Folder".
+	     "Reveal in Finder" (reveal-and-select) is Finder-only and unaffected. -->
+	<key>CFBundleDocumentTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeName</key>
+			<string>Folder</string>
+			<key>CFBundleTypeRole</key>
+			<string>Viewer</string>
+			<key>LSHandlerRank</key>
+			<string>Alternate</string>
+			<key>LSItemContentTypes</key>
+			<array>
+				<string>public.folder</string>
+				<string>public.directory</string>
+			</array>
+		</dict>
+	</array>
+	<!-- mutka:// deep links, e.g. mutka:///Users/me/Downloads — a clean channel
+	     for scripts, Alfred/Raycast, Shortcuts, BetterTouchTool to hand Mutka a
+	     path. Delivered to the app as RunEvent::Opened (see app/open_urls.rs). -->
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>app.mutka</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>mutka</string>
+			</array>
+		</dict>
+	</array>
+</dict>
+</plist>

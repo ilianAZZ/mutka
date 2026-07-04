@@ -18,8 +18,9 @@ src-tauri/
 │   ├── macos/           ← launch.rs, icons.rs, preview.rs, mouse_nav.rs, traffic_lights.rs
 │   ├── net/             ← http.rs (host-proxied HTTP + URL tier-check)
 │   ├── modules/         ← store.rs (~/.mutka module files), secrets.rs (Keychain)
-│   └── app/             ← cli.rs, info.rs (build metadata)
+│   └── app/             ← cli.rs, info.rs (build metadata), open_urls.rs (folder handler / mutka://)
 ├── Cargo.toml           ← Rust dependencies
+├── Info.plist           ← merged into the bundle: folder document type + mutka:// scheme
 ├── tauri.conf.json      ← window config, transparency, bundle settings
 ├── build.rs             ← required by tauri-build
 ├── capabilities/
@@ -117,6 +118,7 @@ Rust command name (snake_case) → TypeScript invoke name (same snake_case strin
 | `delete_item` | `"delete_item"` | Permanently delete file or directory recursively (unrecoverable) |
 | `move_to_trash` | `"move_to_trash"` | Move file or directory to the macOS Trash (recoverable) |
 | `open_item` | `"open_item"` | Open with macOS default app (`open`) |
+| `take_pending_open` | `"take_pending_open"` | Drain folders opened via Launch Services / `mutka://` (see below) |
 | `get_home_dir` | `"get_home_dir"` | Returns `$HOME` |
 | `get_app_version` | `"get_app_version"` | Returns the app build version (`CARGO_PKG_VERSION`) |
 
@@ -185,6 +187,27 @@ When adding window setup (title bar, decorations, etc.), it goes in the `.setup(
 When adding new Tauri plugins, add them with `.plugin(...)` before `.invoke_handler(...)`.
 
 ---
+
+## Folder handler & `mutka://` scheme (open Mutka instead of Finder)
+
+macOS has no system-wide "default file manager" setting, so this is an opt-in via
+Launch Services (the same mechanism ForkLift/Path Finder use). Two pieces:
+
+- **`Info.plist`** (merged into the generated plist by the Tauri bundler) declares
+  `CFBundleDocumentTypes` for `public.folder`/`public.directory` at `LSHandlerRank`
+  **Alternate** (Mutka never silently outranks Finder), plus a `CFBundleURLTypes`
+  entry for the `mutka` scheme. The user opts in with Get Info > Open With > Change
+  All, or `duti -s app.mutka public.folder all`.
+- **`app/open_urls.rs`** handles `RunEvent::Opened { urls }` (wired in `lib.rs`'s
+  `.run(...)` closure). It resolves each `file://`/`mutka://` URL to a directory,
+  parks it in the `PendingOpen` managed buffer, and emits a bare `open:paths` ping.
+  The frontend (`core/cli/CliHandler.ts`) drains the buffer with `take_pending_open`
+  both on startup (cold-launch race) and on every `open:paths` event (already
+  running), then navigates via `Events.Cli.navigate` - the same path the CLI uses.
+
+**Limitation, by design:** "Reveal in Finder" (reveal-and-select a file) uses
+`NSWorkspace.activateFileViewerSelectingURLs:`, hard-wired to Finder with no public
+override, so browser "Show in folder" and editor "Reveal in Finder" are unaffected.
 
 ## NSEvent monitoring - `setup_mouse_navigation()`
 
