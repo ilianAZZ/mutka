@@ -44,19 +44,25 @@ pub struct AppInfo {
     pub name: String,
     /// Absolute bundle path, e.g. "/Applications/Visual Studio Code.app".
     pub path: String,
-    /// The app's icon as a base64 PNG data-URI (for the picker). Empty if unavailable.
-    pub icon: String,
     /// True for the app Launch Services would use by default for this file.
     pub is_default: bool,
 }
 
 /// Applications that can open `path`, the way Finder's "Open With…" submenu lists
 /// them. The default app is flagged and sorted first.
+///
+/// Icons are deliberately NOT resolved here — that native render per app was what
+/// made the "Open With…" modal take seconds to appear. This returns only the app
+/// names/paths so the modal opens instantly; the picker then loads each icon
+/// through the icon system (disk-cached, off-thread) and fills them in live.
+///
+/// `async` so Tauri runs the Launch Services lookup on a worker thread; the
+/// AppKit work runs inside an autoreleasepool since there is no main run-loop pool.
 #[tauri::command]
-pub fn apps_for_file(path: String) -> Result<Vec<AppInfo>, String> {
+pub async fn apps_for_file(path: String) -> Result<Vec<AppInfo>, String> {
     #[cfg(target_os = "macos")]
-    unsafe {
-        return native_apps_for_file(&path);
+    {
+        objc::rc::autoreleasepool(|| unsafe { native_apps_for_file(&path) })
     }
     #[cfg(not(target_os = "macos"))]
     {
@@ -115,9 +121,8 @@ unsafe fn native_apps_for_file(path: &str) -> Result<Vec<AppInfo>, String> {
             None => continue,
         };
         let name = app_display_name(&app_path);
-        let icon = crate::macos::icons::path_icon_data_uri(&app_path).unwrap_or_default();
         let is_default = default_path.as_deref() == Some(app_path.as_str());
-        out.push(AppInfo { name, path: app_path, icon, is_default });
+        out.push(AppInfo { name, path: app_path, is_default });
     }
     // Default app first, then alphabetically by name — like Finder's submenu.
     out.sort_by(|a, b| {

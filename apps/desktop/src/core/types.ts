@@ -100,6 +100,10 @@ export interface DialogChooseOption {
   detail?: string;
   /** Optional leading icon as an <img> src (data-URI or URL). */
   icon?: string;
+  /** Optional filesystem path whose native macOS icon the host resolves and shows
+   *  for this row. The row renders a placeholder until the icon is ready, so the
+   *  dialog opens instantly and icons fill in live (used by "Open With…"). */
+  iconPath?: string;
 }
 
 export interface DialogChooseOptions {

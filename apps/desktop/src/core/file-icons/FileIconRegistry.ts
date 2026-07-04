@@ -92,6 +92,48 @@ class FileIconRegistryClass {
     return this.nativeCache.get(nativeKey(item)) ?? null;
   }
 
+  /** The cached native icon for a bare filesystem path (e.g. an app bundle shown
+   * in a choose dialog), or null if not resolved yet. Keyed the same as a
+   * path-icon item so it shares the cache with the file listing. */
+  resolvePathSync(path: string): string | null {
+    return this.nativeCache.get(`path:${path}`) ?? null;
+  }
+
+  /**
+   * Render the native icons for a set of bare paths (not tied to a listing) in
+   * ONE off-main-thread call, caching each under its path key and emitting
+   * "icons:settled" when done. Used by the "Open With…" picker so its modal can
+   * open immediately and fill in app icons live as this resolves.
+   */
+  async prefetchPaths(paths: string[]): Promise<void> {
+    const keys: string[] = [];
+    const specs: { extension: string | null; isDir: boolean; path: string | null }[] = [];
+    const seen = new Set<string>();
+    for (const path of paths) {
+      const key = `path:${path}`;
+      if (this.nativeCache.has(key) || seen.has(key)) continue;
+      seen.add(key);
+      keys.push(key);
+      specs.push({ extension: null, isDir: false, path });
+    }
+
+    if (specs.length === 0) {
+      EventBus.emit(Events.Icons.settled);
+      return;
+    }
+
+    try {
+      const results = await invoke<(string | null)[]>("icons_for_types", { specs });
+      results.forEach((uri, i) => {
+        if (uri) this.nativeCache.set(keys[i], uri);
+      });
+    } catch (err) {
+      console.error("[FileIconRegistry] prefetchPaths failed:", err);
+    } finally {
+      EventBus.emit(Events.Icons.settled);
+    }
+  }
+
   /**
    * Warm the in-memory cache from the on-disk icon cache at launch, so a file
    * type seen in a previous session renders with zero IPC on the first folder
