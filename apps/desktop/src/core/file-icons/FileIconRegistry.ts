@@ -100,38 +100,35 @@ class FileIconRegistryClass {
   }
 
   /**
-   * Render the native icons for a set of bare paths (not tied to a listing) in
-   * ONE off-main-thread call, caching each under its path key and emitting
-   * "icons:settled" when done. Used by the "Open With…" picker so its modal can
-   * open immediately and fill in app icons live as this resolves.
+   * Render the native icons for a set of bare paths (not tied to a listing),
+   * caching each under its path key. Each path renders in its OWN off-main-thread
+   * call so icons resolve independently: `onEach` fires as each one lands, letting
+   * a caller show them one by one instead of waiting for the whole set. Used by
+   * the "Open With…" picker so its modal fills in app icons live. A single
+   * "icons:settled" is emitted once the whole set is drained (its usual meaning).
    */
-  async prefetchPaths(paths: string[]): Promise<void> {
-    const keys: string[] = [];
-    const specs: { extension: string | null; isDir: boolean; path: string | null }[] = [];
-    const seen = new Set<string>();
-    for (const path of paths) {
-      const key = `path:${path}`;
-      if (this.nativeCache.has(key) || seen.has(key)) continue;
-      seen.add(key);
-      keys.push(key);
-      specs.push({ extension: null, isDir: false, path });
-    }
-
-    if (specs.length === 0) {
+  async prefetchPaths(paths: string[], onEach?: () => void): Promise<void> {
+    const pending = [...new Set(paths)].filter((p) => !this.nativeCache.has(`path:${p}`));
+    if (pending.length === 0) {
       EventBus.emit(Events.Icons.settled);
       return;
     }
 
-    try {
-      const results = await invoke<(string | null)[]>("icons_for_types", { specs });
-      results.forEach((uri, i) => {
-        if (uri) this.nativeCache.set(keys[i], uri);
-      });
-    } catch (err) {
-      console.error("[FileIconRegistry] prefetchPaths failed:", err);
-    } finally {
-      EventBus.emit(Events.Icons.settled);
-    }
+    await Promise.all(
+      pending.map(async (path) => {
+        try {
+          const [uri] = await invoke<(string | null)[]>("icons_for_types", {
+            specs: [{ extension: null, isDir: false, path }],
+          });
+          if (uri) this.nativeCache.set(`path:${path}`, uri);
+        } catch (err) {
+          console.error("[FileIconRegistry] prefetchPaths failed:", err);
+        } finally {
+          onEach?.();
+        }
+      })
+    );
+    EventBus.emit(Events.Icons.settled);
   }
 
   /**

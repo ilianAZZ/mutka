@@ -3,8 +3,6 @@ import "./Dialog.css";
 import type { DialogPromptOptions, DialogConfirmOptions, DialogChooseOptions } from "../../core/types";
 import { safeImageSrc } from "../../module-manager/imageSrc";
 import { FileIconRegistry } from "../../core/file-icons/FileIconRegistry";
-import { EventBus } from "../../core/event-bus/EventBus";
-import { Events } from "../../core/event-bus/events";
 
 interface PromptDialogState {
   type: "prompt";
@@ -45,17 +43,21 @@ export function Dialog({ state, onClose }: Props) {
   }, [state.type]);
 
   // Native icons for `choose` rows that declare an iconPath (e.g. "Open With…"):
-  // kick off one off-main-thread render batch and re-render as it settles, so the
-  // dialog shows instantly with placeholders and the icons fill in live.
+  // each renders in its own off-main-thread call and bumps this version as it
+  // lands, so the dialog shows instantly with placeholders and the icons fill in
+  // one by one instead of all at once.
   const [iconVersion, setIconVersion] = useState(0);
   const iconPathsKey = state.type === "choose"
     ? state.options.options.map((o) => o.iconPath).filter((p): p is string => !!p).join("\n")
     : "";
   useEffect(() => {
     const paths = iconPathsKey ? iconPathsKey.split("\n") : [];
-    if (paths.length > 0) void FileIconRegistry.prefetchPaths(paths);
-    const unsub = EventBus.on(Events.Icons.settled, () => setIconVersion((v) => v + 1));
-    return () => unsub();
+    if (paths.length === 0) return;
+    let alive = true;
+    void FileIconRegistry.prefetchPaths(paths, () => {
+      if (alive) setIconVersion((v) => v + 1);
+    });
+    return () => { alive = false; };
   }, [iconPathsKey]);
 
   const confirm = useCallback(() => {
