@@ -2,8 +2,11 @@
 // Renders the icons Finder shows (NSWorkspace / Launch Services) to base64 PNG
 // data-URIs. Two layers of caching make repeated opens cheap:
 //   1. The frontend keeps one icon per type in memory for the session.
-//   2. This module persists each type-keyed icon to ~/.mutka/icon-cache so the
-//      (expensive) native render happens once ever, not once per launch.
+//   2. This module persists every icon to ~/.mutka/icon-cache so the (expensive)
+//      native render happens once ever, not once per launch. Type-keyed icons
+//      (folder, per-extension) key by their type; per-path icons (app bundles,
+//      custom-icon folders) key by path + mtime, so browsing /Applications or
+//      the "Open With" picker renders each app icon once, not on every visit.
 // We also encode a single small representation rather than the icon's full
 // multi-size TIFF (whose largest rep can be 512–1024px) — encoding that big rep
 // to PNG was the dominant cost of opening a folder.
@@ -22,13 +25,29 @@ fn icon_cache_dir() -> std::path::PathBuf {
     std::path::PathBuf::from(home).join(".mutka").join("icon-cache")
 }
 
-/// A safe cache filename for a TYPE-keyed icon, or None for per-path icons
-/// (bundles, custom-icon folders). Per-path icons are item-specific and mutable,
-/// so they are rendered fresh and never cached to disk.
+/// A safe cache filename for one icon. Type-keyed icons (folder, per-extension)
+/// key by their type; per-path icons (bundles, custom-icon folders) key by the
+/// path AND its mtime, so a rendered icon is reused across sessions yet a bundle
+/// that updates (or a folder whose custom icon changes) re-renders under a new
+/// key. The mtime keying is what lets browsing /Applications stay fast without
+/// showing a stale icon after an app update.
 #[cfg(target_os = "macos")]
 fn cache_key(extension: Option<&str>, is_dir: bool, path: Option<&str>) -> Option<String> {
-    if path.is_some() {
-        return None;
+    if let Some(p) = path {
+        use std::hash::{Hash, Hasher};
+        // mtime of the bundle/folder — changes when its icon can change. 0 if the
+        // path is gone (a miss just re-renders, which is harmless).
+        let mtime = std::fs::metadata(p)
+            .and_then(|m| m.modified())
+            .ok()
+            .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
+            .map(|d| d.as_secs())
+            .unwrap_or(0);
+        let mut hasher = std::collections::hash_map::DefaultHasher::new();
+        p.hash(&mut hasher);
+        mtime.hash(&mut hasher);
+        // DefaultHasher::new() has fixed keys, so the digest is stable across runs.
+        return Some(format!("path-{:016x}.txt", hasher.finish()));
     }
     if is_dir {
         return Some("dir.txt".to_string());
@@ -255,7 +274,9 @@ pub struct CachedIcon {
 /// Read every type-keyed icon from ~/.mutka/icon-cache into memory at launch, so
 /// previously-seen file types render with zero IPC on the first folder open.
 /// Filenames map back to the frontend's keys: dir.txt → "dir", ext-<e>.txt →
-/// "ext:<e>". Per-path (bundle) icons are not cached, so none appear here.
+/// "ext:<e>". Per-path (bundle) icons live in the same dir as path-<hash>.txt but
+/// are skipped here: they key by path, not a frontend nativeKey, and are served
+/// on demand through icons_for_types instead of warmed into memory at launch.
 #[tauri::command]
 pub fn preload_icon_cache() -> Result<Vec<CachedIcon>, String> {
     #[cfg(target_os = "macos")]
