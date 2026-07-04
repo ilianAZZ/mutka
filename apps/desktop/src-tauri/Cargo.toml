@@ -1,6 +1,6 @@
 [package]
 name = "mutka"
-version = "2.1.0"
+version = "3.0.0"
 description = "Community-driven macOS file explorer"
 authors = ["Mutka contributors"]
 license = "MIT"
