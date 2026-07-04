@@ -1,5 +1,27 @@
 # Changelog
 
+## [2.1.0](https://github.com/ilianAZZ/mutka/compare/v2.0.0...v2.1.0) (2026-07-04)
+
+
+### Features
+
+* **macos:** register Mutka as a folder handler and mutka:// scheme ([f5f066d](https://github.com/ilianAZZ/mutka/commit/f5f066dd2b9c6f79c4dea06e299c12e1f9e38a2e))
+* **macos:** register Mutka as a folder handler and mutka:// scheme ([2b0c583](https://github.com/ilianAZZ/mutka/commit/2b0c5832a7dc6eabdc3d2e95610799580e58f975)), closes [#62](https://github.com/ilianAZZ/mutka/issues/62)
+
+
+### Bug Fixes
+
+* **open-with:** make the "Open With…" picker fast (async + icon caching) ([0761940](https://github.com/ilianAZZ/mutka/commit/0761940832177f0b9a5a4139bb6a7176a61998bc))
+* **open-with:** render the app picker off the main thread ([d9225f3](https://github.com/ilianAZZ/mutka/commit/d9225f367c58b1821c596e6a354e5520bf352c40))
+
+
+### Performance Improvements
+
+* **icons:** cache per-path (bundle) icons on disk ([07c5a8b](https://github.com/ilianAZZ/mutka/commit/07c5a8bc81233fd0af40b74ac19af78599748e12))
+* **open-with:** fill picker icons in one by one ([464d7da](https://github.com/ilianAZZ/mutka/commit/464d7daa886da69aeb27a04ad4e998250a0b13d8))
+* **open-with:** fill the picker icons in one by one ([417dd41](https://github.com/ilianAZZ/mutka/commit/417dd415e1a26076c8e5b8d2b8c1e73896ee8f04))
+* **open-with:** open the picker instantly, stream app icons live ([6800bdb](https://github.com/ilianAZZ/mutka/commit/6800bdb011a86f6ba7a55dd1ac2eab11c087a62b))
+
 ## [2.0.0](https://github.com/ilianAZZ/mutka/compare/v1.1.0...v2.0.0) (2026-07-03)
 
 
