@@ -10,3 +10,8 @@ services:
     restart: always
     ports:
       - 9800:3000
+    volumes:
+      - landing-image-cache:/app/.next/cache/images
+
+volumes:
+  landing-image-cache:
